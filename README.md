@@ -76,6 +76,7 @@ elepot-virtual-lab/
 │   ├── bjt.html      → Exp. 2 (em construção)
 │   ├── mosfet.html   → Exp. 3 (em construção)
 │   ├── igbt.html     → Exp. 4
+│   ├── contato.html  → como relatar erros + aviso legal
 │   └── assets/       → estilos compartilhados (lab.css, shell.css)
 ├── slides/           → slides da disciplina (.pptx)
 └── roteiros/         → roteiros da Prática 0 (.docx)
@@ -100,6 +101,14 @@ python -m http.server 8000
 2. Em *Build and deployment*, escolha **Deploy from a branch**.
 3. Selecione o branch **main** e a pasta **/ (root)**, e salve.
 4. Em um ou dois minutos o site fica disponível em `https://thainanst.github.io/elepot-virtual-lab/`.
+
+## Achou um erro?
+
+Bug na tela, conta que não fecha, curva estranha ou texto errado: **[relate aqui](https://github.com/ThainanST/elepot-virtual-lab/issues)** (é preciso ter uma conta no GitHub). Pela [página de contato](https://thainanst.github.io/elepot-virtual-lab/src/contato.html), o relato já abre com os campos para preencher. Sugestões de melhoria também são bem-vindas pelo mesmo caminho. No site, o link **Achou um erro? Fale conosco** fica no rodapé de todas as páginas.
+
+## Aviso
+
+Este é um **material didático**. Os modelos são simplificados e têm parâmetros ajustados a valores típicos de datasheets. Os resultados **não substituem** o datasheet do fabricante, simulações com modelos validados nem o projeto de engenharia. Os experimentos que "queimam" o dispositivo existem só no simulador: não tente reproduzi-los na bancada real. O conteúdo é oferecido como está, sem garantia, e pode conter erros. Os nomes de componentes e fabricantes pertencem aos seus donos e aparecem apenas como referência técnica. O site não coleta dados pessoais: as leituras registradas ficam só no navegador de quem usa. O aviso completo está na [página de contato](https://thainanst.github.io/elepot-virtual-lab/src/contato.html#aviso).
 
 ## Autor
 

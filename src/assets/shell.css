@@ -34,3 +34,21 @@ footer.site{border-top:1px solid var(--line);color:var(--mute);font-size:13.5px;
 footer.site .wrap{max-width:1440px}
 .wipbox{max-width:760px;margin:40px auto;padding:28px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .wipbox h2{margin-top:0}
+
+footer.site .frow{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer.site a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+footer.site a:hover{color:var(--acc)}
+footer.site .fdisc{margin:8px 0 0;font-size:12.5px;opacity:.85;max-width:none}
+.ct{max-width:860px;margin:28px auto 10px}
+.ct h2{font:600 26px Outfit,sans-serif;margin:34px 0 10px}
+.ct .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}
+.ct .cc{padding:18px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.ct .cc b{display:block;font:600 19px Outfit,sans-serif;margin-bottom:6px}
+.ct .cc p{margin:0 0 12px;color:var(--mute);font-size:14.5px}
+.ct .cbtn{display:inline-block;padding:9px 16px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;text-decoration:none}
+.ct .cbtn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.ct .cbtn:hover{filter:brightness(1.08)}
+.ct ol li,.ct ul li{margin:5px 0}
+.ct .warn{border-left:4px solid var(--acc);padding:14px 18px;border-radius:0 12px 12px 0;background:var(--card)}
+.ct .warn p{margin:6px 0}
+.ct a:not(.cbtn){color:var(--acc)}

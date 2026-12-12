@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contato e aviso legal · Laboratório virtual ELT581</title><meta name="description" content="Como relatar erros e sugerir melhorias no laboratório virtual da ELT581, e aviso sobre o uso dos modelos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css"><link rel="stylesheet" href="assets/shell.css"></head><body><header class="site"><div class="wrap">
+<div class="hd"><div>
+ <div class="kick"><a href="index.html">ELT581 · Eletrônica de Potência</a> · UFOP / ICEA / DEELT · Prática 0: interruptores de potência</div>
+ <h1>Contato e aviso legal</h1>
+ <p class="lead">Encontrou um erro, um valor estranho ou uma explicação confusa? Avise. Este laboratório melhora com a ajuda de quem usa.</p>
+ 
+</div></div>
+<nav class="exps" aria-label="Experimentos da Prática 0"><a href="diodo.html"><span class="n">Exp. 0</span>Diodo</a><a href="tiristor.html"><span class="n">Exp. 1</span>Tiristor<span class=wip>em breve</span></a><a href="bjt.html"><span class="n">Exp. 2</span>BJT<span class=wip>em breve</span></a><a href="mosfet.html"><span class="n">Exp. 3</span>MOSFET<span class=wip>em breve</span></a><a href="igbt.html"><span class="n">Exp. 4</span>IGBT</a></nav>
+</div></header>
+<div class="wrap"><div class="ct">
+<h2 id="contato">Como avisar</h2>
+<div class="cards">
+ <div class="cc"><b>Relatar um erro</b><p>Bug na tela, conta que não fecha, curva com cara estranha, texto com erro. Abre um formulário no GitHub já com os campos para preencher.</p><a class="cbtn" href="https://github.com/ThainanST/elepot-virtual-lab/issues/new?title=%5BErro%5D+&labels=bug&body=%2A%2AP%C3%A1gina+%2F+experimento%3A%2A%2A+%28ex.%3A+Diodo+%E2%86%92+Chaveamento%29%0A%2A%2ADispositivo+e+ajustes+usados%3A%2A%2A+%28ex.%3A+MUR860%2C+150+kHz%2C+VR+%3D+300+V%29%0A%0A%2A%2AO+que+aconteceu%3A%2A%2A%0A%0A%0A%2A%2AO+que+voc%C3%AA+esperava%3A%2A%2A%0A%0A%0A%2A%2ANavegador+e+aparelho%3A%2A%2A+%28ex.%3A+Chrome+no+Windows%2C+Safari+no+iPhone%29%0A" target="_blank" rel="noopener">Relatar erro no GitHub</a></div>
+ <div class="cc"><b>Sugerir uma melhoria</b><p>Ideia de experimento, dispositivo que faltou, explicação que poderia ser melhor, recurso novo.</p><a class="cbtn sec" href="https://github.com/ThainanST/elepot-virtual-lab/issues/new?title=%5BSugest%C3%A3o%5D+&labels=enhancement&body=%2A%2AIdeia+ou+melhoria%3A%2A%2A%0A%0A%0A%2A%2AEm+qual+experimento+ou+se%C3%A7%C3%A3o%3A%2A%2A%0A" target="_blank" rel="noopener">Enviar sugestão</a></div>
+ <div class="cc"><b>Ver o que já foi relatado</b><p>Antes de abrir um novo, veja se alguém já avisou do mesmo problema. Dá para comentar e acompanhar a correção.</p><a class="cbtn sec" href="https://github.com/ThainanST/elepot-virtual-lab/issues" target="_blank" rel="noopener">Abrir a lista</a></div>
+</div>
+<p class="small">Para abrir um relato no GitHub é preciso ter uma conta (gratuita). Alunos da ELT581 também podem falar diretamente com o professor em aula ou pelos canais da disciplina.</p>
+
+<h2>O que ajuda num relato</h2>
+<ol>
+ <li><b>Onde:</b> qual experimento e qual seção (Bancada, Animação 3D, Chaveamento, Documentação, Modelo).</li>
+ <li><b>Com quais ajustes:</b> o dispositivo escolhido e os valores dos controles (tensão, frequência, temperatura…).</li>
+ <li><b>O que aconteceu e o que você esperava:</b> se possível, com o valor do datasheet, do livro ou do laboratório real que você usou para comparar.</li>
+ <li><b>Uma captura de tela</b>, se for algo visual.</li>
+ <li><b>Navegador e aparelho</b>, se o problema for de exibição.</li>
+</ol>
+
+<h2 id="aviso">Aviso legal</h2>
+<div class="warn">
+<p><b>Este é um material didático.</b> Foi feito para apoiar as aulas e os roteiros de laboratório da disciplina ELT581 – Eletrônica de Potência da UFOP.</p>
+</div>
+<ul>
+ <li><b>Os modelos são simplificados.</b> As curvas, as formas de onda de chaveamento, as perdas, as temperaturas e os modos de falha vêm de modelos aproximados, com parâmetros ajustados a valores <i>típicos</i> de datasheets. Dispositivos reais variam de lote para lote, com a temperatura, a montagem, o layout e o circuito de comando.</li>
+ <li><b>Não use estes resultados para projetar.</b> Para dimensionar um circuito real, use sempre o datasheet atualizado do fabricante, simulações com modelos validados e as margens de segurança adequadas.</li>
+ <li><b>Segurança no laboratório real.</b> Os experimentos que “queimam” o dispositivo existem só aqui, para mostrar os limites. Nunca tente reproduzi-los na bancada. Siga o roteiro, as orientações do professor e dos técnicos e as normas de segurança do laboratório.</li>
+ <li><b>Pode haver erros.</b> Apesar do cuidado, o conteúdo pode conter falhas de modelagem, de conta ou de texto. Se encontrar alguma, <a href="#contato">avise</a>.</li>
+ <li><b>Marcas e datasheets.</b> Os nomes de componentes e fabricantes (Infineon, STMicroelectronics, IXYS, Vishay, Wolfspeed, onsemi e outros) pertencem aos seus donos e aparecem aqui apenas como referência técnica. Não há vínculo nem endosso desses fabricantes.</li>
+ <li><b>Sem garantia.</b> O material é oferecido como está, sem garantia de exatidão ou adequação a qualquer finalidade. O autor e a UFOP não se responsabilizam por danos decorrentes do uso das informações aqui apresentadas.</li>
+ <li><b>Privacidade.</b> O site não tem cadastro nem coleta dados pessoais. As leituras registradas nas tabelas ficam guardadas só no seu navegador (armazenamento local) e podem ser apagadas com o botão <i>Limpar tudo</i>.</li>
+</ul>
+<p class="small">O laboratório usa as bibliotecas <a href="https://threejs.org/">three.js</a> e <a href="https://katex.org/">KaTeX</a> e as fontes Inter e Outfit, do Google Fonts.</p>
+</div></div><footer class="site"><div class="wrap"><div class="frow"><span>Laboratório virtual da disciplina ELT581 (UFOP/ICEA/DEELT) · Prof. Thainan Santos Theodoro</span><span class="flinks"><a href="contato.html">Achou um erro? Fale conosco</a> · <a href="contato.html#aviso">Aviso legal</a> · <a href="https://github.com/ThainanST/elepot-virtual-lab">Código no GitHub</a></span></div><p class="fdisc">Ferramenta didática. Os modelos são simplificados e ajustados a dados típicos de datasheet; os resultados não substituem o datasheet do fabricante, o projeto de engenharia nem as normas de segurança do laboratório.</p></div></footer></body></html>
