@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exp. 4 · IGBT · Laboratório virtual ELT581</title>
+<meta name="description" content="Bancada virtual da curva característica do IGBT, chaveamento com perdas e modos de falha, animação 3D e documentação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mute:light-dark(#4a5d75,#9fb2c8);--sky:#4fb3e8;--band:light-dark(#4fb3e8,#123552);--bandink:light-dark(#0b1a2e,#e6eef7);--acc:#ff7a1a;--line:light-dark(#d6e2ee,#24405e);--card:light-dark(#f3f8fc,#10223a);--grid:light-dark(#e4edf5,#1b3350)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0 0 .5em}
+h2{font-size:clamp(26px,4vw,36px)}h3{font-size:20px;margin-top:1.6em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="assets/shell.css">
+</head>
+<body>
+
+<header class="site"><div class="wrap">
+<div class="hd"><div>
+ <div class="kick"><a href="index.html">ELT581 · Eletrônica de Potência</a> · UFOP / ICEA / DEELT · Prática 0: interruptores de potência</div>
+ <h1>Experimento 4: IGBT</h1>
+ <p class="lead">Curva característica, chaveamento e limites do IGBT, com o modelo MOSFET + PNP ajustado a datasheets reais.</p>
+ <div class="hchips"><span><b>8</b> IGBTs de datasheet</span><span>bancada com registro do roteiro</span><span>chaveamento até queimar</span><span>vistas 3D</span></div>
+</div><svg class="hart" viewBox="0 0 300 170" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M30 150 H290 M30 150 V12" stroke="currentColor" stroke-width="2" opacity=".7"/><path d="M30 150 C38 150 44 128 54 118 S70 112 290 108" stroke="currentColor" stroke-width="2.4" opacity=".45"/><path d="M30 150 C40 150 48 110 62 92 S84 84 290 78" stroke="currentColor" stroke-width="2.4" opacity=".65"/><path d="M30 150 C42 150 52 90 70 66 S98 54 290 46" stroke="currentColor" stroke-width="2.4" opacity=".85"/><path d="M30 150 C44 150 58 70 80 40 S112 26 290 18" stroke="#ff7a1a" stroke-width="3"/><path d="M34 150 L118 18" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5" opacity=".6"/><path d="M60 150 L290 30" stroke="#ff7a1a" stroke-width="1.8" stroke-dasharray="2 5" opacity=".9"/></g><circle cx="146" cy="104" r="6" fill="#ff7a1a" stroke="var(--bg)" stroke-width="2"/><g fill="currentColor" font-family="Inter,sans-serif" font-size="12" font-weight="600" opacity=".8"><text x="268" y="165">V<tspan font-size="9" dy="3">CE</tspan></text><text x="6" y="22">I<tspan font-size="9" dy="3">C</tspan></text><text x="152" y="122" font-size="11">ponto Q</text></g></svg></div>
+<nav class="exps" aria-label="Experimentos da Prática 0"><a href="diodo.html"><span class="n">Exp. 0</span>Diodo</a><a href="tiristor.html"><span class="n">Exp. 1</span>Tiristor<span class=wip>em breve</span></a><a href="bjt.html"><span class="n">Exp. 2</span>BJT<span class=wip>em breve</span></a><a href="mosfet.html"><span class="n">Exp. 3</span>MOSFET<span class=wip>em breve</span></a><a href="igbt.html" aria-current=page><span class="n">Exp. 4</span>IGBT</a></nav>
+</div></header>
+
+<div class="layout"><aside class="side" aria-label="Seções"><div class="t">Seções</div><a href="#bancada" data-t="bancada">Bancada e tabelas</a><a href="#animacao" data-t="animacao">Animação 3D</a><a href="#chaveamento" data-t="chaveamento">Chaveamento</a><a href="#documentacao" data-t="documentacao">Documentação</a><a href="#modelo" data-t="modelo">Modelo (avançado)</a></aside><main>
+<div class="tabp" id="p-bancada">
+<style>
+#bancada{padding:24px 0}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+#esq{width:100%;display:block;font:600 14px Inter,sans-serif;color:var(--ink)}
+.ctl{margin-top:14px}
+.ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ctl .top b{font:600 22px Outfit,sans-serif}
+.ctl .bar{display:flex;gap:8px;align-items:center}
+.ctl .bar input{flex:1}
+.ctl .bar .btn{min-width:44px;padding:8px}
+.meters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.m{background:#0f1d16;color:#b9f5c9;border-radius:12px;padding:10px 12px;border:3px solid #2b3a33}
+.m span{display:block;font:500 13px Inter,sans-serif;color:#8fb59c}
+.m b{font:600 clamp(24px,3.2vw,32px)/1.1 "Courier New",monospace;letter-spacing:.02em}
+.reg{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;font-weight:600;font-size:14px;background:var(--line)}
+.reg.on{background:var(--acc);color:#1a0d00}
+.steps{display:grid;gap:6px;margin-top:6px}
+.steps button{text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.steps button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc);font-weight:600}
+.instr{font-size:15px;margin:12px 0;min-height:3em}
+#registrar{width:100%;font-size:18px;min-height:52px}
+#msg{font-size:14px;min-height:1.6em;margin-top:8px}
+#msg.warn{color:var(--acc);font-weight:600}
+.rcrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:15px}
+#bancada .rcrow input{width:110px}
+.bhead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:end}
+@media(max-width:600px){.bhead{grid-template-columns:minmax(0,1fr)}}
+#pb{position:relative;aspect-ratio:16/10;width:100%;border-radius:12px;overflow:hidden;user-select:none;-webkit-user-select:none;cursor:grab;background:linear-gradient(light-dark(#eef3f7,#16304a),light-dark(#dfe7ee,#0b1726));border:1px solid var(--line)}
+#pb.drag{cursor:grabbing}#pb canvas{display:block;width:100%;height:100%;touch-action:none}
+#pblb{position:absolute;inset:0;pointer-events:none}#pbmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:20px;text-align:center}
+@media(max-width:600px){#pb{aspect-ratio:4/3.6}}
+</style>
+<section id="bancada"><div class="wrap">
+<div class="bgrid">
+ <div class="card">
+  <div class="bhead"><div><label for="bdev" style="margin-top:0">Dispositivo</label><select id="bdev"></select></div>
+   <div><label style="margin-top:0">Vista</label><div class="seg"><button class="btn" id="vwsch" aria-pressed="true">Circuito</button><button class="btn" id="vw3d" aria-pressed="false">Protoboard 3D</button></div></div></div>
+  <p class="small" id="bdesc" style="margin:6px 0 10px"></p>
+  <div id="pbwrap" hidden><div id="pb"><div class="zoom" style="top:auto;bottom:10px"><button class="btn" id="pbz_in" aria-label="Aproximar">+</button><button class="btn" id="pbz_out" aria-label="Afastar">−</button><button class="btn" id="pbz_r" aria-label="Vista inicial" style="font-size:15px;padding:0 10px">Vista inicial</button></div><div id="pbmsg">Carregando a protoboard 3D…</div><div id="pblb"></div></div>
+  <p class="small" style="margin:6px 0 0">Arraste para girar · roda do mouse, pinça ou +/− para aproximar · arraste o botão preto do potenciômetro para girá-lo.</p></div>
+  <svg id="esq" viewBox="0 0 700 300" role="img" aria-label="Circuito de análise do IGBT com valores medidos"></svg>
+  <div class="ctl">
+   <div class="top"><label for="pot" style="margin:0">Potenciômetro (Pot-1, 5 kΩ)</label><span><b id="potv">0,0</b> % → V<sub>GE</sub> = <b id="vgev">0,000</b> V</span></div>
+   <div class="bar"><button class="btn" id="potm" aria-label="Diminuir potenciômetro">−</button><input type="range" id="pot" min="0" max="100" step="0.1" value="0"><button class="btn" id="potp" aria-label="Aumentar potenciômetro">+</button></div>
+  </div>
+  <div class="ctl">
+   <div class="top"><label for="vcc" style="margin:0">Fonte V<sub>CC</sub> (variável, 0–24 V)</label><b id="vccv">12 V</b></div>
+   <div class="bar"><button class="btn" id="vccm" aria-label="Diminuir VCC">−</button><input type="range" id="vcc" min="0" max="24" step="2" value="12"><button class="btn" id="vccp" aria-label="Aumentar VCC">+</button></div>
+  </div>
+  <div class="rcrow"><label for="rc" style="margin:0;color:var(--ink)">b. R<sub>C</sub> (medido) =</label><input type="number" id="rc" value="100" step="any"> Ω <span class="small">V<sub>GG</sub> = 12 V (fixa)</span><input type="hidden" id="vgg" value="12"></div>
+ </div>
+ <div>
+  <div class="meters">
+   <div class="m"><span>V<sub>GE</sub></span><b id="mvge">0,000 V</b></div>
+   <div class="m"><span>V<sub>CE</sub></span><b id="mvce">0,000 V</b></div>
+   <div class="m"><span>V<sub>RC</sub></span><b id="mvrc">0,000 V</b></div>
+   <div class="m"><span>I<sub>C</sub> = V<sub>RC</sub>/R<sub>C</sub></span><b id="mic">0,00 mA</b></div>
+  </div>
+  <span class="reg" id="regiao">Corte</span>
+  <div class="card" style="margin-top:14px">
+   <h3 style="margin:0 0 4px;font-size:17px">Etapa do roteiro</h3>
+   <div class="steps" id="steps"></div>
+   <p class="instr" id="instr"></p>
+   <button class="btn pri" id="registrar">Registrar leitura</button>
+   <div id="msg" aria-live="polite"></div>
+  </div>
+ </div>
+</div>
+</div></section>
+
+<style>
+#tabelas{padding:10px 0 30px}
+.tb{margin:14px 0}
+.tb h3{margin:0 0 6px;font-size:18px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.tb table{font-size:14px;min-width:640px}
+.tb td,.tb th{text-align:center;padding:6px}
+.tb th:first-child,.tb td:first-child{text-align:left;font-weight:600}
+.tb.act{outline:2px solid var(--acc);outline-offset:6px;border-radius:6px}
+.tb td.cur{background:color-mix(in oklab,var(--acc) 22%,transparent)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools .btn{min-height:40px;font-size:14px;font-weight:500}
+</style>
+<section id="tabelas"><div class="wrap">
+<h2>Tabelas e Figura 4</h2>
+<div class="card" style="margin-bottom:14px">
+ <p style="margin-top:0"><b>Por que a curva sai "em pé"?</b> Com R<sub>C</sub> = 100 Ω e V<sub>CC</sub> ≤ 20 V, I<sub>C</sub> nunca passa de V<sub>CC</sub>/R<sub>C</sub> = 200 mA (reta tracejada na Figura 4). Com V<sub>GE</sub> = 5; 5,5 e 6 V o IGBT conduziria bem mais que isso, e por isso fica saturado em todos os pontos. Para aparecer o patamar da região ativa, como na Figura 2, o V<sub>GE</sub> precisa ficar logo acima de V<sub>T</sub>, onde a corrente do patamar é bem menor que 200 mA.</p>
+ <div class="row2" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+  <div><label for="a_t3">V<sub>GE</sub> da Tabela 3 (V)</label><input type="number" id="a_t3" step="0.01"></div>
+  <div><label for="a_t4">V<sub>GE</sub> da Tabela 4 (V)</label><input type="number" id="a_t4" step="0.01"></div>
+  <div><label for="a_t5">V<sub>GE</sub> da Tabela 5 (V)</label><input type="number" id="a_t5" step="0.01"></div>
+ </div>
+ <div class="tools" style="margin-top:10px"><button class="btn pri" id="aSug">Usar V<sub>T</sub> + 0,1 / 0,2 / 0,3 V (mostra a região ativa)</button><button class="btn" id="aRot">Voltar aos valores do roteiro (5 / 5,5 / 6 V)</button></div>
+</div>
+<div class="tools"><button class="btn" id="copiar">Copiar tabelas (CSV)</button><button class="btn" id="limpar">Limpar tudo</button></div>
+<div id="confirm" class="card" hidden style="margin-top:10px">Apagar todas as leituras registradas? <button class="btn" id="simLimpar">Apagar</button> <button class="btn" id="naoLimpar">Cancelar</button></div>
+<div id="tabs"></div>
+<div class="plotbox" style="margin-top:10px"><h3 style="margin:6px 8px">Figura 4 – Curva característica do IGBT (dados registrados)</h3><svg class="plot" id="fig4" role="img" aria-label="Pontos registrados IC por VCE"></svg></div>
+</div></section>
+</div>
+<div class="tabp" id="p-animacao" hidden>
+<style>
+#animacao{padding:20px 0 30px}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:900px){.agrid{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;user-select:none;-webkit-user-select:none;cursor:grab;aspect-ratio:16/10;max-height:640px;min-height:280px;width:100%;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,light-dark(#eef6fc,#15304d),light-dark(#d9e8f4,#0b1726));border:1px solid var(--line)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#stage.drag{cursor:grabbing}
+@media(max-width:600px){#stage{aspect-ratio:4/3.4}.lb{font-size:11px;padding:1px 5px}}
+.zoom{position:absolute;left:10px;top:10px;display:flex;flex-direction:row;gap:6px;z-index:2}
+.zoom .btn{min-width:44px;padding:0;font-size:20px;background:var(--bg)}
+#lbls{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-50%);font:600 13px Inter,sans-serif;padding:2px 7px;border-radius:6px;background:light-dark(#ffffffd9,#0b1726d0);color:var(--ink);white-space:nowrap}
+.lb.hot{background:var(--acc);color:#1a0d00}
+#a3msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);text-align:center;padding:20px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:8px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#hud .m b{font-size:24px}
+#hudtxt{font-size:15px;margin:10px 0 0}
+</style>
+<section id="animacao"><div class="wrap">
+<div class="agrid">
+ <div>
+  <div id="stage"><div class="zoom"><button class="btn" id="z_in" aria-label="Aproximar">+</button><button class="btn" id="z_out" aria-label="Afastar">−</button></div><div id="a3msg">Carregando a animação 3D…</div><div id="lbls"></div></div>
+  <div class="legend"><span><i style="background:#2f8cff"></i>elétrons (vêm do emissor n⁺ pelo canal)</span><span><i style="background:#ff4d4d"></i>lacunas (injetadas pelo coletor p⁺)</span><span><i style="background:#ffd23f"></i>corrente convencional no circuito</span><span>Arraste a cena para girar · roda do mouse, pinça ou botões +/− para aproximar</span></div>
+ </div>
+ <div>
+  <div class="card">
+   <div class="ctl" style="margin-top:0">
+    <div class="top"><label for="g_pot" style="margin:0">Potenciômetro</label><b id="g_potv"></b></div>
+    <div class="bar"><button class="btn" id="g_potm" aria-label="Diminuir potenciômetro">−</button><input type="range" id="g_pot" min="0" max="100" step="0.1"><button class="btn" id="g_potp" aria-label="Aumentar potenciômetro">+</button></div>
+   </div>
+   <div class="ctl">
+    <div class="top"><label for="g_vcc" style="margin:0">V<sub>CC</sub></label><b id="g_vccv"></b></div>
+    <div class="bar"><button class="btn" id="g_vccm" aria-label="Diminuir VCC">−</button><input type="range" id="g_vcc" min="0" max="24" step="2"><button class="btn" id="g_vccp" aria-label="Aumentar VCC">+</button></div>
+   </div>
+   <div class="meters" id="hud" style="margin-top:14px">
+    <div class="m"><span>V<sub>GE</sub></span><b id="h_vge"></b></div>
+    <div class="m"><span>V<sub>CE</sub></span><b id="h_vce"></b></div>
+    <div class="m" style="grid-column:1/-1"><span>I<sub>C</sub></span><b id="h_ic"></b></div>
+   </div>
+   <span class="reg" id="h_reg"></span>
+   <p id="hudtxt"></p>
+   <div class="tools"><button class="btn" id="g_pause">Pausar</button><button class="btn" id="g_cam">Vista inicial</button></div>
+   <p class="small" style="margin-bottom:0">Os controles são os mesmos da bancada: mudar aqui também muda lá. O desenho é esquemático, fora de escala.</p>
+  </div>
+ </div>
+</div>
+</div></section>
+</div>
+<div class="tabp" id="p-chav" hidden>
+<style>
+#chav{padding:20px 0 40px}
+.sgrid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:960px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.sl{margin-top:10px}.sl .top{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}.sl .top b{color:var(--ink);font-size:15px}
+.sl input[type=range]{width:100%}
+.exps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.exps .btn{min-height:38px;font-size:13px;font-weight:500;padding:6px 10px}
+.stat{border-radius:14px;padding:14px 16px;border:2px solid var(--line);background:var(--card);display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.stat.ok{border-color:#2e9d5b}.stat.warn{border-color:var(--acc)}.stat.dead{border-color:#d32f2f;background:color-mix(in oklab,#d32f2f 10%,var(--card))}
+.stat h3{margin:0 0 4px;font-size:19px}.stat p{margin:4px 0;font-size:14px}
+#chip{width:120px;height:130px}
+.smoke{animation:fum 2.4s ease-out infinite;transform-origin:center;opacity:0}
+.smoke:nth-of-type(2){animation-delay:.8s}.smoke:nth-of-type(3){animation-delay:1.6s}
+@keyframes fum{0%{opacity:.85;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(10px,-60px) scale(1.8)}}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:14px 0}
+.kp div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kp b{display:block;font:600 20px/1.15 Outfit,sans-serif}.kp span{font-size:12.5px;color:var(--mute)}
+.kp .bad b{color:#d32f2f}.kp .hi b{color:var(--acc)}
+.wv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:700px){.wv{grid-template-columns:minmax(0,1fr)}}
+.wv svg,.swp svg{width:100%;display:block;font:11.5px Inter,sans-serif}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.fchips span{font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.fchips span.got{background:#d32f2f;border-color:#d32f2f;color:#fff}
+#swcirc{width:100%;max-width:520px;display:block;margin:0 auto;font:600 13px Inter,sans-serif;color:var(--ink)}
+</style>
+<section id="chav"><div class="wrap">
+<h2 style="margin-bottom:6px">Chaveamento: chopper step-down com carga indutiva</h2>
+<p style="margin-top:0;max-width:80ch">O mesmo modelo do IGBT, agora ligando e desligando uma carga indutiva (corrente I<sub>o</sub> constante) com diodo de roda livre, como nas figuras de ligação e desligamento dos slides. Mude a frequência, a tensão, o R<sub>G</sub>, o driver e o dissipador e veja as formas de onda, as perdas e a temperatura. Se passar dos limites, o IGBT queima e a página explica por quê.</p>
+<div class="sgrid">
+ <div>
+  <div class="card">
+   <label for="sdev" style="margin-top:0">Dispositivo</label><select id="sdev"></select>
+   <div id="sliders"></div>
+   <label for="hs">Dissipador</label>
+   <select id="hs"><option value="none">Sem dissipador (R<sub>θJA</sub> ≈ 62 °C/W)</option><option value="8">Pequeno (R<sub>θSA</sub> = 8 °C/W)</option><option value="3" selected>Médio (R<sub>θSA</sub> = 3 °C/W)</option><option value="1">Grande, ventilado (R<sub>θSA</sub> = 1 °C/W)</option></select>
+   <h3 style="font-size:16px;margin:16px 0 0">Experimentos para "dar ruim"</h3>
+   <div class="exps" id="exps"></div>
+   <button class="btn" id="swreset" style="width:100%;margin-top:12px">Voltar aos valores seguros</button>
+  </div>
+ </div>
+ <div>
+  <div class="stat ok" id="stat">
+   <svg id="chip" viewBox="0 0 120 130" aria-hidden="true"></svg>
+   <div><h3 id="sth">Operando normalmente</h3><div id="std"></div><button class="btn pri" id="swnew" hidden style="margin-top:8px">Trocar o IGBT</button></div>
+  </div>
+  <div class="fchips" id="fchips"></div>
+  <div class="kp" id="skp"></div>
+  <div class="wv">
+   <div class="plotbox"><h3 style="margin:4px 6px;font-size:16px">Ligação</h3><svg id="wvon"></svg></div>
+   <div class="plotbox"><h3 style="margin:4px 6px;font-size:16px">Desligamento</h3><svg id="wvoff"></svg></div>
+  </div>
+  <div class="plotbox swp" style="margin-top:12px"><h3 style="margin:4px 6px;font-size:16px">Temperatura de junção × frequência (demais parâmetros fixos)</h3><svg id="swp"></svg></div>
+  <details class="card" style="margin-top:12px"><summary>Circuito simulado e hipóteses do modelo</summary>
+   <svg id="swcirc" viewBox="0 0 520 230" role="img" aria-label="Chopper step-down com IGBT, diodo de roda livre e carga indutiva">
+    <g fill="none" stroke="currentColor" stroke-width="2">
+     <circle cx="50" cy="120" r="24"/><path d="M50 96 V30 H150"/><path d="M50 144 V205 H420 V30 H370"/>
+     <path d="M150 30 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 H250"/>
+     <path d="M250 30 V70"/><path d="M262 78 V112"/><path d="M252 74 V116"/><path d="M262 84 L278 74 V70 M262 106 L278 116 V125"/><path d="M278 125 V140"/>
+     <path d="M250 70 H278"/>
+     <path d="M278 140 H370"/><path d="M370 30 V140"/><path d="M360 98 H380 L370 82 Z M360 82 H380"/><path d="M370 140 V205"/>
+     <path d="M195 95 H230 M230 95 l0 0"/><path d="M200 95 l5 -6 l5 12 l5 -12 l5 12 l5 -6"/><path d="M230 95 H252"/>
+     <path d="M440 70 q10 8 0 16 q10 8 0 16 q10 8 0 16" transform="translate(-20,0)"/>
+    </g>
+    <g fill="currentColor">
+     <text x="20" y="125">V<tspan font-size="10" dy="3">d</tspan></text><text x="44" y="112" font-size="12">+</text>
+     <text x="168" y="20">L<tspan font-size="10" dy="3">σ</tspan><tspan dy="-3"> (parasita)</tspan></text>
+     <text x="196" y="85">R<tspan font-size="10" dy="3">G</tspan></text><text x="132" y="100">driver</text><text x="120" y="118" font-size="12">+V<tspan font-size="9" dy="3">GG</tspan><tspan dy="-3"> / V</tspan><tspan font-size="9" dy="3">EE</tspan></text>
+     <text x="288" y="100">IGBT</text><text x="384" y="96">diodo</text><text x="430" y="60">carga L</text><text x="430" y="78">I<tspan font-size="10" dy="3">o</tspan><tspan dy="-3"> constante</tspan></text>
+    </g>
+   </svg>
+   <ul class="small">
+    <li>O ciclo é a carga e descarga de C<sub>ies</sub> pelo R<sub>G</sub>. O patamar de Miller vale V<sub>GE,Io</sub> = V<sub>T</sub> + √(I<sub>o</sub> / [(1+β)K<sub>P</sub>/2]), com os mesmos parâmetros da bancada.</li>
+    <li>dv<sub>CE</sub>/dt = i<sub>G</sub>/C<sub>GC</sub>(v<sub>CE</sub>), com C<sub>GC</sub> ∝ 1/√v<sub>CE</sub>. Isso gera as duas inclinações t<sub>fv1</sub> e t<sub>fv2</sub> e é limitado por um dv/dt máximo do dispositivo.</li>
+    <li>A queda de corrente tem um trecho rápido (seção MOSFET, ≈ t<sub>f</sub> do datasheet) seguido da cauda bipolar a·I<sub>o</sub>·e<sup>−t/τ</sup>. A cauda é maior nos PT (IR, IXYS) do que nos trench field-stop (ST, Infineon).</li>
+    <li>A recuperação reversa do diodo soma um pico I<sub>rr</sub> na ligação. A sobretensão no desligamento é L<sub>σ</sub>·di/dt.</li>
+    <li>Térmica em regime: T<sub>j</sub> = T<sub>a</sub> + P<sub>total</sub>·R<sub>θ</sub>, iterada porque V<sub>CE(sat)</sub>, V<sub>T</sub>, K<sub>P</sub> e a cauda dependem de T<sub>j</sub>.</li>
+    <li>É um modelo didático: dá a ordem de grandeza e as tendências certas, mas não substitui o modelo SPICE do fabricante nem as curvas de E<sub>on</sub>/E<sub>off</sub> do datasheet.</li>
+   </ul>
+  </details>
+ </div>
+</div>
+</div></section>
+</div>
+<div class="tabp" id="p-doc" hidden>
+<style>
+#doc{padding:40px 0 20px}
+.doc{max-width:820px}
+.doc p,.doc li{max-width:70ch}
+.callout{border-left:4px solid var(--acc);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 20px 14px;margin:18px 0}
+.ex h3{margin-top:14px}
+.res{font-weight:600;color:var(--acc)}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.toc a{flex:none;color:var(--ink);font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none}
+figure{margin:16px 0}
+</style>
+<section id="doc"><div class="wrap doc">
+<h2>Documentação</h2>
+<div class="toc scroll"><a href="#d1">Regiões</a><a href="#d2">Modelo</a><a href="#d3">Equações</a><a href="#d4">Temperatura</a><a href="#d5">Relação com o SPICE</a><a href="#d6">Presets</a><a href="#d7">Histórico</a><a href="#d8b">Construção e latch-up</a><a href="#d9">Chaveamento e perdas</a><a href="#d10">SOA e limites</a><a href="#d11">Gate drivers</a><a href="#d12">Encapsulamentos 3D</a><a href="#d13">Datasheet</a><a href="#d14">Fabricantes</a><a href="#ex">Exemplos</a><a href="#d8">Limitações do modelo</a></div>
+
+<h3 id="d1">1. As três regiões da curva</h3>
+<p><b>Corte</b>: com V<sub>GE</sub> &lt; V<sub>GE(th)</sub> não há canal de inversão, não chegam elétrons à base do PNP e I<sub>C</sub> ≈ 0 (só fuga).</p>
+<p><b>Ativa</b> (patamar plano): o canal do MOSFET está estrangulado (<i>pinch-off</i>) e a corrente fica limitada por V<sub>GE</sub>. É uma fonte de corrente controlada por tensão: I<sub>C</sub> ≈ (1+β<sub>pnp</sub>)·(K<sub>P</sub>/2)·(V<sub>GE</sub> − V<sub>T</sub>)².</p>
+<p><b>Saturação</b> (subida íngreme à esquerda): o canal está em triodo e o IGBT funciona como chave fechada. V<sub>CE</sub> fica em V<sub>CE(on)</sub> ≈ V<sub>junção</sub> + R<sub>deriva</sub>·I<sub>C</sub> + V<sub>canal</sub>.</p>
+<div class="callout"><b>Atenção à nomenclatura.</b> A "saturação" do IGBT, herdada do BJT, corresponde à região <i>triodo/ôhmica</i> do MOSFET interno. A região "ativa" do IGBT corresponde à <i>saturação</i> do MOSFET. A linha tracejada do gráfico é o lugar geométrico de V<sub>DS,canal</sub> = V<sub>GE</sub> − V<sub>T</sub>.</div>
+<p>Note também que a curva só começa a subir depois de ~0,6–0,8 V. Esse "joelho" é a junção p⁺ (coletor)/n⁻ diretamente polarizada, e não existe no MOSFET.</p>
+
+<h3 id="d2">2. Modelo equivalente</h3>
+<figure>
+<svg viewBox="0 0 640 230" style="width:100%;max-width:640px" role="img" aria-label="Circuito equivalente: MOSFET alimentando a base de um PNP">
+ <g fill="none" stroke="currentColor" stroke-width="2">
+  <path d="M320 20 V60"/><path d="M300 60 h40 v40 h-40 z"/><path d="M320 100 V125"/>
+  <path d="M320 125 L380 125 V160"/><path d="M320 125 L260 125 V160"/>
+  <rect x="235" y="160" width="50" height="40" rx="6"/><rect x="355" y="160" width="50" height="40" rx="6"/>
+  <path d="M260 200 V215 H380 V200"/><path d="M320 215 V225"/>
+  <path d="M200 180 H235"/>
+ </g>
+ <g fill="currentColor" font-size="14" font-family="Inter">
+  <text x="330" y="16">C (coletor = emissor do PNP)</text>
+  <text x="348" y="85">PNP: junção p⁺/n⁻ + base larga</text>
+  <text x="395" y="150">Ic do PNP = β·Imos</text>
+  <text x="243" y="185">MOS</text><text x="364" y="185">Rd</text>
+  <text x="150" y="185">G</text><text x="330" y="228">E</text>
+  <text x="80" y="150">Imos (elétrons) → base do PNP</text>
+ </g>
+</svg>
+<figcaption class="small">Esquema simplificado: a corrente de elétrons do canal (I<sub>mos</sub>) é a corrente de base do PNP. A corrente de lacunas, β·I<sub>mos</sub>, volta pelo corpo p até o emissor. Total: I<sub>C</sub> = (1+β)·I<sub>mos</sub>.</figcaption>
+</figure>
+
+<h3 id="d3">3. Equações implementadas</h3>
+<p>O simulador resolve, para cada (V<sub>CE</sub>, V<sub>GE</sub>), a equação de malha ao longo do caminho da corrente:</p>
+$$V_{CE} = \underbrace{n V_t \ln\!\left(1+\frac{I_C}{I_s}\right)}_{\text{junção p}^+/\text{n}^-} + \underbrace{R_d\, I_C}_{\text{deriva}} + \underbrace{V_{DS}\!\left(\frac{I_C}{1+\beta},\,V_{GE}\right)}_{\text{canal MOS}}$$
+<p>Do MOSFET (mesma forma do modelo de Hefner, com o fator de triodo \(K_F\)), com \(V_{ov}=V_{GE}-V_T\):</p>
+$$I_{mos}=\begin{cases}0, & V_{ov}\le 0\\[2pt] K_F K_P\left[V_{ov}V_{DS}-\dfrac{K_F}{2}V_{DS}^2\right], & V_{DS}<V_{ov}/K_F\ \ \text{(triodo)}\\[6pt] \dfrac{K_P}{2}V_{ov}^2\left[1+\lambda\left(V_{DS}-\dfrac{V_{ov}}{K_F}\right)\right], & \text{(pinch-off)}\end{cases}$$
+<p>No triodo, a inversa usada pelo código é \(V_{DS}=\big(V_{ov}-\sqrt{V_{ov}^2-2I_{mos}/K_P}\big)/K_F\). O termo λ dá a leve inclinação do patamar, que no dispositivo real vem do estreitamento da base efetiva \(W = W_B - W_{bcj}\) com o aumento de V<sub>CE</sub>.</p>
+<p>Como \(V_{CE}(I_C)\) é monotônica crescente, \(I_C(V_{CE})\) é obtida por bisseção (80 iterações). A fronteira saturação/ativa é o ponto em que \(V_{DS}=V_{ov}/K_F\):</p>
+$$I_{C,b}=(1+\beta)\frac{K_P}{2}V_{ov}^2,\qquad V_{CE,b}=nV_t\ln\!\left(1+\frac{I_{C,b}}{I_s}\right)+R_dI_{C,b}+\frac{V_{ov}}{K_F}$$
+<p>O ponto Q vem da bisseção em V<sub>CE</sub> de \(I_C(V_{CE})-(V_{CC}-V_{CE})/R_C=0\).</p>
+
+<h3 id="d4">4. Dependência com a temperatura</h3>
+$$V_T(T)=V_{T,25}-k_{VT}(T-25),\quad K_P(T)=K_{P,25}\left(\tfrac{T}{T_0}\right)^{-1{,}5},\quad R_d(T)=R_{d,25}\left(\tfrac{T}{T_0}\right)^{1{,}5},\quad \beta(T)=\beta_{25}\left(\tfrac{T}{T_0}\right)^{0{,}5}$$
+$$I_s(T)=I_{s}\left(\tfrac{T}{T_0}\right)^{3/n}\exp\!\left[\left(\tfrac{T}{T_0}-1\right)\frac{E_g}{nV_t}\right],\quad E_g=1{,}11\ \text{eV (forma SPICE com XTI = 3)}$$
+<p>Há dois efeitos que competem. V<sub>T</sub> e a tensão da junção caem com a temperatura, o que <i>aumenta</i> a corrente (coeficiente negativo). A mobilidade cai (K<sub>P</sub>↓, R<sub>d</sub>↑), o que a <i>reduz</i>. Por isso existe um ponto de cruzamento: abaixo dele, I<sub>C</sub> cresce com T; acima, V<sub>CE(on)</sub> cresce com T. Coeficiente positivo na corrente nominal é o que permite colocar IGBTs em paralelo. Para ver o cruzamento, abra o "Modelo (avançado)" no fim da página e ative "Comparar com 125 °C".</p>
+
+<h3 id="d5">5. Relação com o modelo SPICE de Hefner</h3>
+<p>O modelo de Hefner, dispositivo <code>Z</code> do PSpice (<code>.MODEL nome NIGBT</code>), é dinâmico. Ele calcula a carga de portadores em excesso Q na base larga por difusão ambipolar e obtém I<sub>C</sub> = I<sub>T</sub>/(1+b) + 4bD<sub>p</sub>Q/((1+b)W²), além das capacitâncias não lineares C<sub>gd</sub> e C<sub>ds</sub> e da multiplicação por avalanche. Aqui ficamos só com a parte estática, que é o que gera a curva característica:</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Este simulador</th><th>Hefner / PSpice</th><th>Papel</th></tr></thead>
+<tbody>
+<tr><td>V<sub>T</sub>, K<sub>P</sub>, K<sub>F</sub></td><td>VT, KP, KF</td><td>Canal MOS (mesma equação)</td></tr>
+<tr><td>β</td><td>WB, TAU, MUN, MUP</td><td>Ganho do PNP, de W/L e da razão b = μ<sub>n</sub>/μ<sub>p</sub></td></tr>
+<tr><td>n, I<sub>s</sub></td><td>JSNE, NB</td><td>Joelho da junção coletor</td></tr>
+<tr><td>R<sub>d</sub></td><td>WB, NB, AREA</td><td>Resistência da base modulada por condutividade</td></tr>
+<tr><td>λ</td><td>W = WB − W<sub>bcj</sub>(V<sub>bc</sub>)</td><td>Inclinação do patamar ativo</td></tr>
+<tr><td>—</td><td>CGS, COXD, AGD, VTD, BVF, BVN</td><td>Dinâmica e avalanche (fora do escopo)</td></tr>
+</tbody></table></div>
+
+<h3 id="d6">6. Presets</h3>
+<p>Os parâmetros foram <b>ajustados à mão</b> para reproduzir valores típicos de datasheet: V<sub>T</sub> = V<sub>GE(th)</sub> típico; (1+β)K<sub>P</sub> = g<sub>fs</sub>²/(2I<sub>C</sub>) quando o datasheet informa g<sub>fs</sub> (IR e Infineon), estimado pela família quando não informa (ST e IXYS); e R<sub>d</sub> escolhido para acertar V<sub>CE(sat)</sub> com V<sub>GE</sub> = 15 V. Não foram extraídos de um modelo oficial, então confira sempre o datasheet do fabricante. A corrente do patamar a 15 V é bem maior que a nominal, como no dispositivo real: é a corrente de curto-circuito.</p>
+<div class="scroll"><table class="stack" id="ptab"></table></div>
+<p class="small">Parâmetros dinâmicos e térmicos usados na aba Chaveamento (valores aproximados de datasheet; confira o documento do fabricante antes de usar em projeto):</p>
+<div class="scroll"><table class="stack" id="ptab2"></table></div>
+
+<h3 id="d7">7. Histórico</h3>
+<style>.tl{list-style:none;padding:0;margin:12px 0;border-left:3px solid var(--sky)}.tl li{padding:4px 0 10px 16px;position:relative}.tl li::before{content:"";position:absolute;left:-8px;top:10px;width:13px;height:13px;border-radius:50%;background:var(--sky)}.tl b{font-family:Outfit,sans-serif}</style>
+<ul class="tl">
+<li><b>Anos 1970</b>: busca de um dispositivo que unisse a porta isolada do MOSFET à baixa queda em condução do BJT. Em 1977, Yamagami propõe a estrutura MOS com região injetora de portadores minoritários.</li>
+<li><b>1979</b>: Becke e Wheatley patenteiam o COMFET.</li>
+<li><b>1982</b>: B. J. Baliga (GE) e Russell (RCA) publicam, de forma independente, os primeiros dispositivos práticos com a estrutura do IGBT moderno.</li>
+<li><b>1983</b>: lançamento comercial, com problemas de <i>latch-up</i> corrigidos depois com mudanças de dopagem.</li>
+<li><b>Anos 1990</b>: tecnologias PT (<i>punch-through</i>) e NPT (<i>non-punch-through</i>). Os IRG4 e o IXYS desta página são PT.</li>
+<li><b>Anos 2000</b>: porta em trincheira (<i>trench gate</i>), que reduz bastante o V<sub>CE(sat)</sub>.</li>
+<li><b>Hoje</b>: trench + <i>field-stop</i> (FS), com chips mais finos e menos perdas. É o caso dos ST série H e dos Infineon TRENCHSTOP desta página.</li>
+<li><b>2011–2015</b>: protótipos de 15 a 27 kV (Cree/Wolfspeed, FREEDM Systems Center).</li>
+</ul>
+
+<h3 id="d8b">8. Construção, tiristor parasita e corrente de cauda</h3>
+<p>O IGBT tem <b>quatro camadas (P⁺-N⁻-P-N⁺)</b>, uma a mais que o MOSFET de potência. A diferença física está no substrato P⁺ do coletor, que injeta lacunas na região de deriva N⁻. Com isso, a deriva fica inundada de portadores (<b>modulação de condutividade</b>) e a resistência em condução cai muito. É assim que o IGBT bloqueia tensões altas sem ter o r<sub>on</sub> alto de um MOSFET da mesma tensão. A porta é isolada por SiO<sub>2</sub>, o que dá impedância de entrada altíssima.</p>
+<p>O circuito equivalente é um Darlington: um MOSFET que aciona a base de um PNP, que é o transistor principal. É exatamente o modelo usado nesta página.</p>
+<div class="callout"><b>Latch-up.</b> As quatro camadas formam um tiristor parasita (PNP + NPN). Se a corrente ou a temperatura forem excessivas, a queda na resistência do corpo p liga o NPN parasita, o tiristor dispara e <b>a porta perde o controle</b>. O dispositivo fica ligado até a energia ser removida ou ele queimar. O usuário evita isso limitando a corrente e desligando mais devagar (R<sub>G</sub> maior). O fabricante, reduzindo a resistência do corpo (r<sub>body</sub>) e ajustando a dopagem.</div>
+<p><b>Corrente de cauda (<i>tail current</i>).</b> No desligamento, o canal do MOSFET se fecha rápido, mas as lacunas armazenadas na deriva N⁻ só somem por recombinação. Por isso uma corrente pequena continua fluindo por um tempo com a tensão já alta. Isso aumenta E<sub>off</sub> e limita a frequência, tipicamente abaixo de 50 kHz. Na aba Chaveamento, compare a cauda de um IRG4 (PT) com a de um IKP (trench FS).</p>
+
+<h3 id="d9">9. Chaveamento e perdas</h3>
+<p>No circuito <i>step-down</i> com carga indutiva (corrente I<sub>o</sub>) e diodo de roda livre, cada transição tem quatro etapas:</p>
+<div class="row2" style="gap:16px">
+<div><b>Ligação</b><ol>
+<li><b>t<sub>d(on)</sub></b>: v<sub>GE</sub> sobe até V<sub>GE(th)</sub> carregando C<sub>ies</sub>.</li>
+<li><b>t<sub>ri</sub></b>: i<sub>C</sub> sobe até I<sub>o</sub> (mais o pico de recuperação do diodo) com v<sub>CE</sub> ainda alta.</li>
+<li><b>t<sub>fv1</sub></b>: patamar de Miller. v<sub>GE</sub> fica grampeada em V<sub>GE,Io</sub> e toda a corrente de porta carrega C<sub>GC</sub>; v<sub>CE</sub> cai rápido.</li>
+<li><b>t<sub>fv2</sub></b>: v<sub>CE</sub> cai devagar, porque C<sub>GC</sub> cresce muito com v<sub>CE</sub> baixa e o PNP demora a entrar em modulação de condutividade. Depois, v<sub>GE</sub> completa a subida até V<sub>GG</sub>.</li></ol></div>
+<div><b>Desligamento</b><ol>
+<li><b>t<sub>d(off)</sub></b>: v<sub>GE</sub> cai de V<sub>GG</sub> até o patamar de Miller.</li>
+<li><b>t<sub>rv</sub></b>: patamar de Miller; C<sub>GC</sub> descarrega e v<sub>CE</sub> sobe até V<sub>d</sub>.</li>
+<li><b>t<sub>fi1</sub></b>: queda rápida de i<sub>C</sub> (seção MOSFET). Aqui aparece a sobretensão L<sub>σ</sub>·di/dt.</li>
+<li><b>t<sub>fi2</sub></b>: cauda de corrente pelos portadores minoritários em N⁻.</li></ol></div></div>
+<p>As perdas no IGBT são de três tipos:</p>
+$$P_{cond}=V_{CE(sat)}\,I_C\,t_{on}f_s,\qquad P_{SW}\approx V_{CE(off)}\,I_{C(on)}\frac{t_{on,sw}+t_{off,sw}}{2}f_s=(E_{on}+E_{off})f_s,\qquad P_{drv}=Q_g\,\Delta V_{GG}\,f_s$$
+<p>A potência total é P<sub>T</sub> = P<sub>cond</sub> + P<sub>SW</sub>. A potência de acionamento P<sub>drv</sub> é dissipada no driver e no R<sub>G</sub>, não no IGBT. A aba Chaveamento calcula E<sub>on</sub> e E<sub>off</sub> integrando v<sub>CE</sub>·i<sub>C</sub> nas formas de onda simuladas.</p>
+
+<h3 id="d10">10. Limites: porta, tensão, dv/dt, SOA e derating</h3>
+<ul>
+<li><b>Tensão de porta</b>: o óxido tem limite físico de isolação. O máximo absoluto típico é ±20 V, e acima de 20–30 V ele perfura de forma permanente. Em ambientes com transientes, usam-se Zeners em oposição entre porta e emissor.</li>
+<li><b>Tensão de bloqueio (V<sub>CES</sub>)</b>: depende da espessura e da dopagem da deriva N⁻. Acima dela, há ruptura por avalanche, e a sobretensão de desligamento (L<sub>σ</sub>·di/dt) conta.</li>
+<li><b>dv/dt e tiristor parasita</b>: variações bruscas de tensão injetam corrente de deslocamento que pode ligar o BJT parasita. Controla-se com R<sub>G</sub> e com um bom curto corpo-emissor.</li>
+<li><b>SOA</b>: no gráfico log-log I<sub>C</sub> × V<sub>CE</sub>, é limitada por I<sub>CM</sub> (latch-up e fios de ligação), por T<sub>j,máx</sub> (a reta de potência) e por V<sub>CES</sub>. A <b>FBSOA</b> é praticamente quadrada para pulsos curtos. A <b>RBSOA</b> tem o canto superior direito cortado à medida que o dv/dt de desligamento aumenta (latch-up dinâmico), o que se controla com R<sub>G</sub> e V<sub>EE</sub> negativo.</li>
+<li><b>Derating em frequência</b>: a SOA diz o que o IGBT sobrevive num pulso; o derating diz o que ele aguenta continuamente. Com f<sub>s</sub> maior, P<sub>SW</sub> cresce e a corrente admissível cai. O exemplo do slide: 120 A a 1 kHz, 90 A a 10 kHz e 40 A a 50 kHz. É o que o gráfico T<sub>j</sub> × f<sub>s</sub> da aba Chaveamento mostra.</li>
+</ul>
+
+<h3 id="d11">11. Acionamento e gate drivers reais</h3>
+<p>O IGBT liga quando C<sub>ies</sub> se carrega acima de V<sub>GE(th)</sub> e desliga quando ela se descarrega. Os tempos vão de ns a µs e dependem de R<sub>G</sub>, C<sub>ies</sub> e da tensão do driver. Na prática:</p>
+<ul>
+<li>Liga-se com <b>+15 V</b>, pois a condução plena só acontece bem acima do limiar.</li>
+<li>Desliga-se com <b>tensão negativa</b> (−5 a −15 V; o núcleo 2SC0108T usa −8 V) para garantir o bloqueio contra religamento por dv/dt (efeito Miller).</li>
+<li>O pico de corrente de porta é I<sub>G,pk</sub> ≈ ΔV<sub>GG</sub>/(R<sub>G</sub> + R<sub>G,int</sub>), tipicamente de 0,5 A a alguns ampères.</li>
+<li><b>R<sub>G</sub> menor</b> deixa a comutação mais rápida e com menos perdas, mas aumenta dv/dt, di/dt, sobretensão, oscilações e EMI. <b>R<sub>G</sub> maior</b> amortece, mas esquenta mais. Muitos drivers usam R<sub>G,on</sub> e R<sub>G,off</sub> separados, com um diodo.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 760 270" style="width:100%;max-width:760px;font:600 13px Inter,sans-serif;color:var(--ink)" role="img" aria-label="Driver isolado típico de IGBT">
+ <g fill="none" stroke="currentColor" stroke-width="2">
+  <rect x="10" y="110" width="90" height="60" rx="8"/><rect x="140" y="100" width="110" height="80" rx="8" stroke-dasharray="6 4"/>
+  <rect x="290" y="80" width="150" height="120" rx="8"/><path d="M100 140 H140 M250 140 H290"/>
+  <rect x="290" y="10" width="150" height="42" rx="6"/><path d="M335 52 V80 M395 52 V80"/>
+  <path d="M440 100 H500 V40 H555"/><path d="M571 30 V50 M555 30 L571 40 L555 50 Z"/><path d="M571 40 H660"/>
+  <path d="M440 130 H470 l5 -7 l6 14 l6 -14 l6 14 l6 -7 H560"/>
+  <path d="M440 170 H470 l5 -7 l6 14 l6 -14 l6 14 l6 -7 H520"/><path d="M520 162 V178 M532 162 L520 170 L532 178 Z"/><path d="M532 170 H545 V130"/>
+  <path d="M560 130 H610"/><path d="M610 100 V160"/><path d="M622 94 V166"/><path d="M622 110 L660 88 V40 M622 150 L660 172 V240"/>
+  <path d="M590 130 V150 M582 150 h16 l-8 10 z M582 170 h16 l-8 -10 z M590 170 V240 H660"/>
+ </g>
+ <g fill="currentColor">
+  <text x="22" y="136">PWM</text><text x="22" y="154" font-weight="400">(MCU)</text>
+  <text x="152" y="132">isolação</text><text x="152" y="150" font-weight="400">opto / coreless</text>
+  <text x="302" y="106">estágio de saída</text><text x="302" y="124" font-weight="400">push-pull</text><text x="302" y="148" font-weight="400">UVLO · DESAT</text><text x="302" y="166" font-weight="400">clamp Miller</text>
+  <text x="302" y="30">DC-DC isolado</text><text x="302" y="46" font-weight="400">+15 V / −8 V</text>
+  <text x="448" y="94" font-weight="400" font-size="11">DESAT</text><text x="520" y="22" font-weight="400" font-size="11">diodo DESAT</text>
+  <text x="474" y="120" font-weight="400">R<tspan font-size="9" dy="3">G,on</tspan></text><text x="474" y="196" font-weight="400">R<tspan font-size="9" dy="3">G,off</tspan></text>
+  <text x="600" y="196" font-weight="400" font-size="11">Zeners G-E</text>
+  <text x="670" y="44">C</text><text x="670" y="244">E</text><text x="596" y="122">G</text>
+ </g>
+</svg>
+<figcaption class="small">Driver isolado típico. A isolação (óptica ou por transformador <i>coreless</i>) separa a lógica da potência. Um DC-DC isolado gera +15/−8 V. O estágio de saída tem UVLO (desliga se a alimentação cair), DESAT (detecta V<sub>CE</sub> alto com o IGBT ligado, ou seja, curto-circuito, e desliga suavemente) e clamp Miller ativo (segura a porta em V<sub>EE</sub> durante o dv/dt do outro IGBT do braço).</figcaption>
+</figure>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Driver</th><th>Tipo / isolação</th><th>Corrente de pico</th><th>Proteções</th><th>Onde aparece</th></tr></thead>
+<tbody>
+<tr><td>Toshiba TLP250</td><td>Optoacoplador, 1 canal</td><td>±1,5 A (V<sub>CC</sub> 10–35 V)</td><td>Nenhuma (só isolação)</td><td>Clássico de laboratório e inversores simples; fim de vida anunciado (substituto: TLP250H, ±2,5 A)</td></tr>
+<tr><td>Broadcom HCPL-3120</td><td>Optoacoplador, 1 canal</td><td>2,5 A</td><td>UVLO</td><td>Inversores e fontes de média potência</td></tr>
+<tr><td>Broadcom ACPL-332J</td><td>Optoacoplador inteligente</td><td>2,5 A</td><td>DESAT, UVLO, desligamento suave, clamp Miller de 1,7 A, sinal de falha</td><td>Acionamentos de motor, UPS</td></tr>
+<tr><td>Infineon IR2110</td><td>Meia-ponte com bootstrap, <b>sem</b> isolação galvânica</td><td>2 A</td><td>UVLO</td><td>Conversores de baixo custo até 500 V</td></tr>
+<tr><td>Infineon 1ED020I12-F2</td><td>Isolado, transformador <i>coreless</i></td><td>2 A</td><td>DESAT, clamp Miller ativo, <i>short-circuit clamping</i></td><td>IGBTs de 600/1200 V, discretos e módulos</td></tr>
+<tr><td>TI UCC21520</td><td>Isolado, 2 canais</td><td>4 A / 6 A</td><td>UVLO, tempo morto</td><td>Meia-ponte com MOSFET, SiC ou IGBT</td></tr>
+<tr><td>Power Integrations 2SC0108T</td><td>Núcleo de driver (placa), 2 canais</td><td>±8 A, 1 W por canal, +15/−8 V</td><td>Curto-circuito, UVLO, grampeamento ativo</td><td>Módulos até 1700 V; até 50 kHz</td></tr>
+</tbody></table></div>
+<p><b>Dimensionamento rápido.</b> Para o IKP15N60T com +15/−8 V, R<sub>G</sub> = 15 Ω e f<sub>s</sub> = 20 kHz, o pico de corrente de porta fica em I<sub>G,pk</sub> ≈ 23/15 ≈ 1,5 A, dentro de um ACPL-332J ou de um 1ED020I12-F2. A potência de acionamento é P ≈ Q<sub>g</sub>·ΔV·f<sub>s</sub>. Com Q<sub>g</sub> ≈ 87 nC (datasheet, a 15 V), ela fica na casa de dezenas de mW, folgada para o DC-DC do driver. Num módulo grande, com Q<sub>g</sub> de alguns µC, essa conta passa a mandar na escolha do driver.</p>
+
+<h3 id="d12">12. Encapsulamentos em 3D</h3>
+<p>Do TO-220 da bancada aos módulos de quilo-ampères. Arraste para girar e use "Comparar tamanhos" para ver todos na mesma escala, ao lado de uma régua de 10 cm.</p>
+<style>#pkg{position:relative;aspect-ratio:16/9;width:100%;border-radius:12px;overflow:hidden;background:linear-gradient(light-dark(#eef3f7,#16304a),light-dark(#d9e3ec,#0b1726));border:1px solid var(--line);cursor:grab;user-select:none}#pkg canvas{display:block;width:100%;height:100%;touch-action:none}#pkglb{position:absolute;inset:0;pointer-events:none}#pkgmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}.pkbtn{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.pkbtn .btn{min-height:40px;font-size:14px}.pkbtn .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}</style>
+<div class="pkbtn" id="pkbtn"></div>
+<div id="pkg"><div id="pkgmsg">A vista 3D carrega quando você chega aqui.</div><div id="pkglb"></div></div>
+<div class="card" id="pkinfo" style="margin-top:10px"></div>
+
+<h3 id="d13">13. Os principais parâmetros de um datasheet</h3>
+<p>Os <i>Absolute Maximum Ratings</i> são limites de sobrevivência. As <i>Specifications</i> descrevem o comportamento esperado, normalmente a 25 °C. Os valores abaixo são do exemplo do slide (um IGBT de 650 V / 90 A):</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Parâmetro</th><th>Símbolo</th><th>Exemplo</th><th>Impacto no projeto</th></tr></thead>
+<tbody>
+<tr><td>Tensão coletor-emissor</td><td>V<sub>CES</sub></td><td>650 V</td><td>Tensão de barramento segura, com margem para a sobretensão</td></tr>
+<tr><td>Corrente contínua de coletor</td><td>I<sub>C</sub></td><td>90 A a 100 °C</td><td>Capacidade nominal</td></tr>
+<tr><td>Corrente pulsada</td><td>I<sub>CM</sub></td><td>300 A</td><td>Surtos; limite de latch-up</td></tr>
+<tr><td>Tensão de saturação</td><td>V<sub>CE(on)</sub></td><td>1,7 V</td><td>Perdas de condução</td></tr>
+<tr><td>Tempos de comutação</td><td>t<sub>d(on)</sub>, t<sub>r</sub>, t<sub>d(off)</sub>, t<sub>f</sub></td><td>50 / 70 / 200 / 60 ns</td><td>Perdas de comutação, frequência e tempo morto</td></tr>
+<tr><td>Diodo: recuperação reversa</td><td>t<sub>rr</sub>, I<sub>rr</sub></td><td>170 ns, 27 A</td><td>Pico na ligação, EMI, E<sub>on</sub></td></tr>
+<tr><td>Limiar de porta</td><td>V<sub>GE(th)</sub></td><td>5,5–7,7 V</td><td>Projeto do acionamento</td></tr>
+<tr><td>Tensão porta-emissor máxima</td><td>V<sub>GE</sub></td><td>±20 V</td><td>Proteção da porta</td></tr>
+<tr><td>Capacitância de entrada</td><td>C<sub>ies</sub></td><td>4430 pF</td><td>Carga exigida do driver</td></tr>
+<tr><td>Potência máxima</td><td>P<sub>D</sub></td><td>455 W (caixa a 25 °C)</td><td>Carga térmica total</td></tr>
+<tr><td>Temperatura de junção</td><td>T<sub>J</sub></td><td>−40 a 175 °C</td><td>Limite térmico</td></tr>
+<tr><td>Resistências térmicas</td><td>R<sub>θJC</sub>, R<sub>θCS</sub>, R<sub>θJA</sub></td><td>0,33 / 0,24 / 40 °C/W</td><td>Dimensionamento do dissipador</td></tr>
+</tbody></table></div>
+
+<h3 id="d14">14. Fabricantes e aplicações</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Fabricante</th><th>Linhas</th><th>Diferencial</th><th>Market share (estimativa do slide)</th></tr></thead>
+<tbody>
+<tr><td>Infineon (Alemanha)</td><td>TRENCHSTOP, PrimePACK</td><td>Líder global; módulos de alta potência e trench</td><td>~32–36 %</td></tr>
+<tr><td>Fuji Electric (Japão)</td><td>X-Series, V-Series</td><td>Robustez térmica, baixas perdas de desligamento</td><td>~11–14 %</td></tr>
+<tr><td>Mitsubishi Electric (Japão)</td><td>7ª geração, IPMs</td><td>Módulos inteligentes com proteções integradas</td><td>~9–12 %</td></tr>
+<tr><td>onsemi (EUA)</td><td>Field Stop 4, EcoSPARK</td><td>Automotivo (EV/HEV) e solar</td><td>~8–10 %</td></tr>
+<tr><td>STMicroelectronics (Suíça/Itália)</td><td>STPOWER H, V, M</td><td>Soft-switching (indução), carregadores</td><td>~6–8 %</td></tr>
+<tr><td>Hitachi Energy (ABB)</td><td>HiPak, LinPak</td><td>Ultra-alta tensão (até 6,5 kV), tração e redes</td><td>~4–6 %</td></tr>
+<tr><td>Littelfuse (IXYS)</td><td>XPT, GenX3</td><td>Discretos e módulos robustos (solda, UPS)</td><td>~3–5 %</td></tr>
+</tbody></table></div>
+<p>Por faixa de potência, segundo o slide: GaN domina abaixo de 150 W; Si/GaN de 150 W a 3 kW; SiC de 3 a 200 kW (veículos elétricos, carregadores, solar); SiC e IGBT disputam acima de 200 kW; e na faixa de MW (transmissão, trens) o IGBT de silício de alta tensão e o IGCT continuam imbatíveis em corrente por custo.</p>
+</div></section>
+
+<style>
+#ex{padding:10px 0 40px}
+</style>
+<section id="ex"><div class="wrap doc">
+<h2>Exemplos numéricos</h2>
+<p class="small">Todos com o preset IRG4BC20UD a 25 °C (V<sub>T</sub> = 4,5 V, K<sub>P</sub> = 0,9 A/V², K<sub>F</sub> = 1, β = 0,6, n = 1,5, I<sub>s</sub> = 1 nA, R<sub>d</sub> = 75 mΩ, λ = 0,02 V⁻¹), V<sub>t</sub> = kT/q = 25,7 mV. Os resultados coincidem com o que o simulador mostra.</p>
+
+<div class="ex">
+<h3>Exemplo 1 — V<sub>CE(on)</sub> como chave (saturação)</h3>
+<p>Para I<sub>C</sub> = 6,5 A e V<sub>GE</sub> = 15 V (condição do datasheet):</p>
+<ol>
+<li>Corrente do canal: \(I_{mos}=6{,}5/(1+0{,}6)=4{,}06\) A.</li>
+<li>Junção: \(V_j=1{,}5\cdot 0{,}0257\cdot\ln(1+6{,}5/10^{-9}) = 0{,}0385\cdot 22{,}6=0{,}871\) V.</li>
+<li>Deriva: \(R_dI_C=0{,}075\cdot 6{,}5=0{,}488\) V.</li>
+<li>Canal em triodo (\(V_{ov}=10{,}5\) V; a fronteira está em 79 A, então há folga): \(V_{DS}=10{,}5-\sqrt{10{,}5^2-2\cdot4{,}06/0{,}9}=0{,}439\) V.</li>
+</ol>
+<p class="res">V<sub>CE(on)</sub> = 0,871 + 0,488 + 0,439 = 1,80 V (datasheet: 1,85 V típico). Perda de condução: P ≈ 1,80 × 6,5 = 11,7 W.</p>
+</div>
+
+<div class="ex">
+<h3>Exemplo 2 — Fonte de corrente (região ativa)</h3>
+<p>Com V<sub>GE</sub> = 7 V e V<sub>CE</sub> = 10 V, temos \(V_{ov}=2{,}5\) V:</p>
+$$I_{mos,sat}=\tfrac{0{,}9}{2}\cdot 2{,}5^2 = 2{,}81\ \text{A}\ \Rightarrow\ I_C\approx(1+0{,}6)\cdot2{,}81 = 4{,}50\ \text{A}$$
+<p>A fronteira desse V<sub>GE</sub> fica em V<sub>CE</sub> ≈ 3,7 V. Em 10 V, a "folga" de V<sub>DS</sub> acima da fronteira (≈ 6,3 V) e λ = 0,02 V⁻¹ acrescentam ~13 %:</p>
+<p class="res">I<sub>C</sub> ≈ 5,06 A (simulador). A transcondutância é g<sub>fe</sub> = dI<sub>C</sub>/dV<sub>GE</sub> = (1+β)K<sub>P</sub>V<sub>ov</sub> ≈ 3,6 S nesse ponto, e cresce com V<sub>ov</sub>. Para comparar: V<sub>GE</sub> = 6 V → 1,86 A; 8 V → 9,7 A; 9 V → 15,6 A.</p>
+</div>
+
+<div class="ex">
+<h3>Exemplo 3 — O circuito da Figura 3 (V<sub>CC</sub> = 24 V, R<sub>C</sub> = 100 Ω)</h3>
+<p><b>Corrente máxima</b> (IGBT saturado, V<sub>GE</sub> = 12 V): a reta de carga corta a curva em V<sub>CE</sub> ≈ 0,78 V, o que dá</p>
+$$I_C=\frac{24-0{,}78}{100}=232\ \text{mA}$$
+<p>Em correntes tão baixas, o V<sub>CE(sat)</sub> é praticamente só o joelho da junção (0,74 V) mais o canal.</p>
+<p><b>V<sub>GE</sub> necessário.</b> Para o IGBT sair do corte é preciso V<sub>GE</sub> &gt; V<sub>T</sub> = 4,5 V. Para ele saturar, a fronteira precisa ultrapassar ~0,23 A, ou seja \(V_{ov}\gtrsim\sqrt{0{,}23/(1{,}6\cdot0{,}45)}=0{,}57\) V → V<sub>GE</sub> ≈ 5,1 V. Toda a região ativa cabe em ~0,6 V de V<sub>GE</sub>:</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>V<sub>GE</sub> (V)</th><th>Pot (k = V<sub>GE</sub>/12)</th><th>V<sub>CE</sub> (V)</th><th>I<sub>C</sub> (mA)</th><th>Região</th></tr></thead>
+<tbody>
+<tr><td>4,7</td><td>39 %</td><td>20,0</td><td>40</td><td>Ativa</td></tr>
+<tr><td>4,8</td><td>40 %</td><td>15,6</td><td>84</td><td>Ativa</td></tr>
+<tr><td>4,9</td><td>41 %</td><td>10,4</td><td>136</td><td>Ativa</td></tr>
+<tr><td>5,0</td><td>42 %</td><td>4,74</td><td>193</td><td>Ativa</td></tr>
+<tr><td>5,1</td><td>42,5 %</td><td>1,15</td><td>229</td><td>Saturação</td></tr>
+</tbody></table></div>
+<p><b>Dissipação.</b> No IGBT, P = V<sub>CE</sub>I<sub>C</sub> = V<sub>CE</sub>(V<sub>CC</sub>−V<sub>CE</sub>)/R<sub>C</sub> é máxima em V<sub>CE</sub> = V<sub>CC</sub>/2:</p>
+$$P_{max}=\frac{V_{CC}^2}{4R_C}=\frac{24^2}{400}=1{,}44\ \text{W}$$
+<p>Em R<sub>C</sub>, com o IGBT saturado: P = 0,232² × 100 = 5,4 W, abaixo dos 10 W do resistor.</p>
+<p class="res">Consequência prática: com um potenciômetro de 5 kΩ e uma volta, a região ativa ocupa só ~3 % do curso, em torno de 40 %. Como V<sub>T</sub> varia de 3 a 6 V entre amostras, cada bancada terá o seu ponto. Isso é ótimo para discutir dispersão de parâmetros com os alunos.</p>
+</div>
+
+<div class="ex">
+<h3>Exemplo 4 — Efeito da temperatura (25 °C → 125 °C)</h3>
+<p>Parâmetros a 125 °C: V<sub>T</sub> = 4,5 − 0,011·100 = 3,4 V; K<sub>P</sub> = 0,9·(398/298)<sup>−1,5</sup> = 0,583 A/V²; R<sub>d</sub> = 0,116 Ω; β = 0,69.</p>
+<ul>
+<li><b>Chave (6,5 A, V<sub>GE</sub> = 15 V)</b>: V<sub>j</sub> cai para 0,761 V, R<sub>d</sub>I<sub>C</sub> sobe para 0,752 V e V<sub>DS</sub> = 0,582 V. <span class="res">V<sub>CE(on)</sub> = 2,10 V (+17 %)</span>: coeficiente positivo, o que é bom para paralelismo.</li>
+<li><b>Ativa (V<sub>GE</sub> = 7 V, V<sub>CE</sub> = 10 V)</b>: V<sub>ov</sub> passa de 2,5 para 3,6 V. <span class="res">I<sub>C</sub> vai de 5,06 A para 7,02 A (+39 %)</span>: coeficiente negativo, com risco de <i>hot spot</i> e de disparo térmico em operação linear.</li>
+<li>Com V<sub>CE</sub> = 10 V, as curvas de 25 °C e de 125 °C se cruzam perto de V<sub>GE</sub> ≈ 9,5 V (I<sub>C</sub> ≈ 19 A).</li>
+</ul>
+</div>
+
+<h3 id="d8">Limitações</h3>
+<ul>
+<li>O modelo é estático: não tem capacitâncias, cauda de corrente no desligamento, <i>latch-up</i> do tiristor parasita, avalanche nem autoaquecimento. A temperatura é a da junção, imposta.</li>
+<li>R<sub>d</sub> constante representa a modulação de condutividade de forma grosseira. No Hefner, ela vem de Q/(qAW).</li>
+<li>A transição de V<sub>T</sub> é abrupta (sem sublimiar). Correntes de microampères perto do limiar não são representadas.</li>
+<li>Os presets são ilustrativos. Para projeto, use o modelo SPICE do fabricante ou extraia os parâmetros de medidas.</li>
+</ul>
+<h3>Referências</h3>
+<ul>
+<li>A. R. Hefner, D. M. Diebolt, "An experimentally verified IGBT model implemented in the Saber circuit simulator", <i>IEEE Trans. Power Electronics</i>, 9(5), 1994.</li>
+<li>K. Sheng, B. W. Williams, S. J. Finney, "A review of IGBT models", <i>IEEE Trans. Power Electronics</i>, 15(6), 2000.</li>
+<li>B. J. Baliga, <i>Fundamentals of Power Semiconductor Devices</i>, Springer, cap. 9 (IGBT).</li>
+</ul>
+</div></section>
+
+</div>
+<div class="tabp" id="p-modelo" hidden>
+<style>
+
+.simgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.simgrid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h3{margin:0 0 10px;font-size:17px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+select,input[type=number],input[type=text]{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#pform input.chg{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+#pform input.bad{border-color:#d32f2f;background:color-mix(in oklab,#d32f2f 8%,transparent)}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;margin:8px 0;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0d00}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg .btn{flex:1}
+.seg .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plotbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+svg.plot{width:100%;display:block;font:12px Inter,sans-serif}
+.read{font-size:14px;color:var(--mute);padding:4px 8px;min-height:24px}
+.small{font-size:13px;color:var(--mute)}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+</style>
+<section id="sim" style="padding:10px 0 40px"><div class="wrap">
+<div id="adv"><h2>Modelo: família de curvas, temperatura e parâmetros</h2>
+<p class="small">Aqui você vê as curvas completas do modelo, muda o dispositivo e a temperatura e edita os parâmetros. Os parâmetros editados também valem para a bancada e para a animação.</p>
+<div class="simgrid">
+ <div>
+  <div class="panel">
+   <h3>Dispositivo</h3>
+   <select id="preset" aria-label="Dispositivo"></select>
+   <p class="small" id="pdesc"></p>
+   <label for="temp">Temperatura da junção: <b id="tempv">25</b> °C</label>
+   <input type="range" id="temp" min="-40" max="150" step="5" value="25">
+   <label>Escala do gráfico</label>
+   <div class="seg"><button class="btn" id="vDev" aria-pressed="true">Dispositivo</button><button class="btn" id="vCir" aria-pressed="false">Circuito</button></div>
+   <label for="vges" title="No modo Circuito, apague o campo para voltar aos valores sugeridos (V_T, 5, 5,5 e 6 V). Separe por vírgula com decimal em ponto (5.25, 6, 7.5) ou por ponto e vírgula com decimal em vírgula (5,25; 6; 7,5)">V<sub>GE</sub> das curvas (V; ex.: 5.25, 6, 7.5 ou 5,25; 6; 7,5)</label>
+   <input type="text" id="vges" value="6, 7, 8, 9, 10, 12, 15">
+   <div class="row2">
+    <div><label for="vcemax">V<sub>CE</sub> máx (V)</label><input type="number" id="vcemax" value="20" step="any"></div>
+    <div><label for="icmax">I<sub>C</sub> máx (A, 0 = auto)</label><input type="number" id="icmax" value="0" step="any"></div>
+   </div>
+   <label class="chk"><input type="checkbox" id="showB" checked> Fronteira saturação / ativa</label>
+   <label class="chk"><input type="checkbox" id="showL"> Reta de carga e ponto Q</label>
+   <label class="chk"><input type="checkbox" id="showT"> Comparar com 125 °C (tracejado)</label>
+  </div>
+  <details class="panel" style="margin-top:12px">
+   <summary>Parâmetros do modelo (editáveis)</summary>
+   <p class="small" style="margin-top:0">Ao editar, o gráfico mostra em cinza tracejado as curvas do preset original, para você comparar. Aceita vírgula decimal.</p>
+   <div id="pform" class="row2"></div>
+   <p class="small" id="pnote" hidden style="color:var(--acc);margin-bottom:0">Parâmetros alterados (campos em laranja). A bancada, a animação e o chaveamento também usam estes valores.</p>
+   <button class="btn" id="preset-reset" style="margin-top:12px;width:100%">Restaurar preset</button>
+  </details>
+ </div>
+ <div>
+  <div class="plotbox"><svg class="plot" id="out" role="img" aria-label="Curvas de saída Ic por VCE"></svg><div class="read" id="outread">Passe o mouse sobre o gráfico para ler I<sub>C</sub> e V<sub>CE</sub>.</div></div>
+  <div class="plotbox" style="margin-top:14px"><svg class="plot" id="tr" role="img" aria-label="Curva de transferência Ic por VGE"></svg><div class="read">Curva de transferência I<sub>C</sub> × V<sub>GE</sub> com V<sub>CE</sub> = <input type="number" id="trv" value="10" step="any" style="width:90px;min-height:36px;display:inline-block"> V</div></div>
+ </div>
+</div>
+</div>
+</div></section>
+</div>
+
+</main></div>
+<footer class="site"><div class="wrap">Laboratório virtual da disciplina ELT581 (UFOP/ICEA/DEELT) · Prof. Thainan Santos Theodoro · Modelos didáticos ajustados a dados de datasheet: confira sempre o documento do fabricante.</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const q=1.602e-19,kB=1.380649e-23;
+const PRESETS=[
+ {name:'IRG4BC20UD — 600 V / 13 A',mfr:'IR',tec:'PT, UltraFast',desc:'O dispositivo do roteiro (IR, PT UltraFast). V<sub>CE(on)</sub> típ. 1,85 V a 6,5 A; V<sub>GE(th)</sub> 3–6 V.',ref:'1,85 V @ 6,5 A',refI:6.5,
+  p:{VT:4.5,dVT:0.011,KP:0.9,KF:1,lam:0.02,beta:0.6,n:1.5,Is:1e-9,Rd:0.075},vcemax:20,vges:'6, 7, 8, 9, 10, 12, 15',dyn:{Cies:530,Cres:7,Qg:27,VCES:600,ICM:52,Inom:6.5,Tjmax:150,RthJC:2.1,tail:{a:.15,tau:120},dvmax:8,tr:15,tf:80}},
+ {name:'IRG4BC30UD — 600 V / 23 A',mfr:'IR',tec:'PT, UltraFast',desc:'IR, PT UltraFast. V<sub>CE(on)</sub> típ. 1,95 V a 12 A; V<sub>GE(th)</sub> 3–6 V; g<sub>fe</sub> típ. 8,6 S a 12 A.',ref:'1,95 V @ 12 A',refI:12,
+  p:{VT:4.5,dVT:0.011,KP:1.926,KF:1,lam:0.02,beta:0.6,n:1.5,Is:2e-9,Rd:0.0587},vcemax:20,vges:'6, 7, 8, 9, 10, 12, 15',dyn:{Cies:1100,Cres:14,Qg:50,VCES:600,ICM:92,Inom:12,Tjmax:150,RthJC:1.2,tail:{a:.15,tau:120},dvmax:8,tr:20,tf:80}},
+ {name:'IXGP12N60CD1 — 600 V / 24 A',mfr:'IXYS',tec:'PT, HiPerFAST',desc:'IXYS HiPerFAST (PT). V<sub>CE(sat)</sub> típ. 2,1 V a 12 A; V<sub>GE(th)</sub> 2,5–5,0 V (sem valor típico no datasheet: usei 3,8 V). g<sub>fe</sub> estimado.',ref:'2,1 V @ 12 A',refI:12,
+  p:{VT:3.8,dVT:0.010,KP:1.625,KF:1,lam:0.02,beta:0.6,n:1.6,Is:1e-9,Rd:0.0605},vcemax:20,vges:'5, 6, 7, 8, 9, 11, 15',dyn:{Cies:860,Cres:15,Qg:32,VCES:600,ICM:48,Inom:12,Tjmax:150,RthJC:1.25,tail:{a:.10,tau:80},dvmax:10,tr:20,tf:55}},
+ {name:'STGP10H60DF — 600 V / 10 A',mfr:'ST',tec:'trench field-stop, H',desc:'ST, trench gate field-stop série H. V<sub>CE(sat)</sub> típ. 1,5 V a 10 A; V<sub>GE(th)</sub> 5–7 V (típ. 6 V). g<sub>fs</sub> estimado.',ref:'1,5 V @ 10 A',refI:10,
+  p:{VT:6.0,dVT:0.006,KP:1.125,KF:1,lam:0.02,beta:0.6,n:1.3,Is:1e-9,Rd:0.0091},vcemax:20,vges:'7, 7.5, 8, 9, 10, 12, 15',dyn:{Cies:1250,Cres:30,Qg:55,VCES:600,ICM:40,Inom:10,Tjmax:175,RthJC:1.3,tail:{a:.05,tau:60},dvmax:15,tr:10,tf:90}},
+ {name:'STGP15H60DF — 600 V / 15 A',mfr:'ST',tec:'trench field-stop, H',desc:'ST, trench gate field-stop série H. V<sub>CE(sat)</sub> típ. 1,6 V a 15 A; V<sub>GE(th)</sub> 5–7 V (típ. 6 V). g<sub>fs</sub> estimado.',ref:'1,6 V @ 15 A',refI:15,
+  p:{VT:6.0,dVT:0.006,KP:1.687,KF:1,lam:0.02,beta:0.6,n:1.3,Is:1.5e-9,Rd:0.0127},vcemax:20,vges:'7, 7.5, 8, 9, 10, 12, 15',dyn:{Cies:1900,Cres:45,Qg:81,VCES:600,ICM:60,Inom:15,Tjmax:175,RthJC:1.15,tail:{a:.05,tau:60},dvmax:15,tr:10,tf:90}},
+ {name:'STGP20H60DF — 600 V / 20 A',mfr:'ST',tec:'trench field-stop, H',desc:'ST, trench gate field-stop série H. V<sub>CE(sat)</sub> típ. 1,6 V a 20 A; V<sub>GE(th)</sub> 5–7 V (típ. 6 V). g<sub>fs</sub> estimado.',ref:'1,6 V @ 20 A',refI:20,
+  p:{VT:6.0,dVT:0.006,KP:2.25,KF:1,lam:0.02,beta:0.6,n:1.3,Is:2e-9,Rd:0.0095},vcemax:20,vges:'7, 7.5, 8, 9, 10, 12, 15',dyn:{Cies:2750,Cres:65,Qg:115,VCES:600,ICM:80,Inom:20,Tjmax:175,RthJC:0.9,tail:{a:.05,tau:60},dvmax:15,tr:12,tf:95}},
+ {name:'IKP10N60T — 600 V / 10 A',mfr:'Infineon',tec:'TRENCHSTOP',desc:'Infineon TRENCHSTOP. V<sub>CE(sat)</sub> típ. 1,5 V a 10 A; V<sub>GE(th)</sub> 4,1–5,7 V (típ. 4,6 V); g<sub>fs</sub> típ. 6 S a 10 A.',ref:'1,5 V @ 10 A',refI:10,
+  p:{VT:4.6,dVT:0.008,KP:1.125,KF:1,lam:0.02,beta:0.6,n:1.3,Is:1e-9,Rd:0.0182},vcemax:20,vges:'6, 7, 8, 9, 10, 12, 15',dyn:{Cies:551,Cres:17,Qg:62,VCES:600,ICM:30,Inom:10,Tjmax:175,RthJC:1.35,tail:{a:.08,tau:70},dvmax:15,tr:10,tf:40}},
+ {name:'IKP15N60T — 600 V / 15 A',mfr:'Infineon',tec:'TRENCHSTOP',desc:'Infineon TRENCHSTOP. V<sub>CE(sat)</sub> típ. 1,5 V a 15 A; V<sub>GE(th)</sub> 4,1–5,7 V (típ. 4,9 V); g<sub>fs</sub> típ. 8,7 S a 15 A.',ref:'1,5 V @ 15 A',refI:15,
+  p:{VT:4.9,dVT:0.008,KP:1.577,KF:1,lam:0.02,beta:0.6,n:1.3,Is:1.5e-9,Rd:0.0083},vcemax:20,vges:'6, 7, 8, 9, 10, 12, 15',dyn:{Cies:860,Cres:27,Qg:87,VCES:600,ICM:45,Inom:15,Tjmax:175,RthJC:1.15,tail:{a:.08,tau:70},dvmax:15,tr:10,tf:35}}
+];
+const PF=[['VT','V_T (V)'],['dVT','k_VT (V/°C)'],['KP','K_P (A/V²)'],['KF','K_F'],['lam','λ (1/V)'],['beta','β PNP'],['n','n junção'],['Is','I_s (A)'],['Rd','R_d (Ω)']];
+const $=id=>document.getElementById(id);
+let base=PRESETS[0],par={...base.p},mode='dev';
+
+function params(p,T){const Tk=T+273.15,T0=298.15,r=Tk/T0,Vt=kB*Tk/q;
+ return {...p,VT:p.VT-p.dVT*(T-25),KP:p.KP*r**-1.5,Rd:p.Rd*r**1.5,Vt,Is:p.Is*r**(3/p.n)*Math.exp((r-1)*1.11/(p.n*Vt)),beta:p.beta*r**0.5};}
+function vds(Im,Vov,P){const Is=P.KP*Vov*Vov/2;if(Im<=Is)return (Vov-Math.sqrt(Math.max(Vov*Vov-2*Im/P.KP,0)))/P.KF;return Vov/P.KF+(Im/Is-1)/P.lam;}
+function vceOf(Ic,Vge,P){if(Ic<=0)return 0;return P.n*P.Vt*Math.log(1+Ic/P.Is)+Ic*P.Rd+vds(Ic/(1+P.beta),Vge-P.VT,P);}
+function icOf(Vce,Vge,P){const Vov=Vge-P.VT;if(Vov<=0||Vce<=0)return 0;let lo=0,hi=(1+P.beta)*P.KP*Vov*Vov/2*(1+Vce*P.lam)+Vce/P.Rd+1;
+ for(let i=0;i<80;i++){const m=(lo+hi)/2;if(vceOf(m,Vge,P)>Vce)hi=m;else lo=m;}return (lo+hi)/2;}
+function bound(Vge,P){const Vov=Vge-P.VT;if(Vov<=0)return null;const Ic=(1+P.beta)*P.KP*Vov*Vov/2;return {Ic,Vce:P.n*P.Vt*Math.log(1+Ic/P.Is)+Ic*P.Rd+Vov/P.KF};}
+function opPoint(Vcc,Rc,Vge,P){let lo=0,hi=Vcc;for(let i=0;i<80;i++){const v=(lo+hi)/2;if(icOf(v,Vge,P)-(Vcc-v)/Rc>0)hi=v;else lo=v;}const Vce=(lo+hi)/2;return {Vce,Ic:(Vcc-Vce)/Rc};}
+
+const f=(x,d=2)=>Number(x).toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const fA=I=>Math.abs(I)<1?f(I*1000,1)+' mA':f(I,2)+' A';
+function nice(max){const e=10**Math.floor(Math.log10(max/5)),m=max/5/e;return (m<1.5?1:m<3?2:m<7?5:10)*e;}
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+
+function axes(svg,W,H,m,xmax,ymax,xl,yl,yfmt){
+ const sx=x=>m.l+x/xmax*(W-m.l-m.r),sy=y=>H-m.b-y/ymax*(H-m.t-m.b);
+ let s='';const dx=nice(xmax),dy=nice(ymax);
+ for(let x=0;x<=xmax+1e-9;x+=dx)s+=`<line x1="${sx(x)}" x2="${sx(x)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--grid)"/><text x="${sx(x)}" y="${H-m.b+16}" text-anchor="middle" fill="var(--mute)">${f(x,dx<1?1:0)}</text>`;
+ for(let y=0;y<=ymax+1e-9;y+=dy)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${sy(y)+4}" text-anchor="end" fill="var(--mute)">${yfmt(y,dy)}</text>`;
+ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ s+=`<text x="${W-m.r}" y="${H-6}" text-anchor="end" fill="var(--ink)" font-weight="600">${xl}</text><text x="${m.l+6}" y="${m.t-6}" fill="var(--ink)" font-weight="600">${yl}</text>`;
+ return {s,sx,sy};
+}
+const path=(pts,sx,sy)=>'M'+pts.map(p=>sx(p[0]).toFixed(1)+' '+sy(p[1]).toFixed(1)).join('L');
+const pal=i=>`color-mix(in oklab, var(--sky) ${100-i*12}%, var(--ink))`;
+// ===== Ajuste de eixos dos gráficos (zoom por retângulo, duplo clique e campos) =====
+const AXZ=(()=>{const R={},O={};let css=false;
+ const fmt=v=>v==null||!isFinite(v)?'':+(+v).toPrecision(4);
+ function style(){if(css)return;css=true;const s=document.createElement('style');s.textContent=`.axz{position:absolute;top:6px;right:6px;display:flex;gap:4px;z-index:3}
+.axz button{min-height:30px;padding:2px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 12.5px Inter,sans-serif;cursor:pointer;opacity:.7}
+.axz button:hover,.axz button:focus-visible{opacity:1}.axz .za{border-color:var(--acc);opacity:1}
+.axzp{position:absolute;top:42px;right:6px;z-index:4;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 8px 24px #0003;width:min(270px,90%);font-size:13px}
+.axzp .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.axzp label{display:block;margin:0 0 2px;font-size:12px;color:var(--mute)}
+.axzp input{width:100%;min-height:36px;padding:4px 8px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.axzp .b{display:flex;gap:6px;margin-top:10px}.axzp .b button{flex:1;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.axzp .b .ap{background:var(--acc);border-color:var(--acc);color:#1a0d00}
+.axzbox{position:absolute;border:1.5px dashed var(--acc);background:color-mix(in oklab,var(--acc) 14%,transparent);pointer-events:none;display:none;z-index:2}`;document.head.appendChild(s);}
+ function set(id,r){R[id]={...(R[id]||{}),...r};const k=R[id];if(k.x0!=null&&k.x1!=null&&k.x1<k.x0)[k.x0,k.x1]=[k.x1,k.x0];if(k.y0!=null&&k.y1!=null&&k.y1<k.y0)[k.y0,k.y1]=[k.y1,k.y0];O[id]&&O[id].redraw();}
+ function reset(id){delete R[id];O[id]&&O[id].redraw();}
+ function plot(svg,o){style();O[o.id]=o;svg._axz=o.id;const host=svg.parentElement;
+  if(!svg._axzOk){svg._axzOk=true;if(getComputedStyle(host).position==='static')host.style.position='relative';
+   const bar=document.createElement('div');bar.className='axz';bar.innerHTML='<button type="button" class="za" hidden>Auto</button><button type="button" class="ze" aria-label="Ajustar os eixos do gráfico" title="Ajustar eixos. Com o mouse, arraste no gráfico para ampliar; duplo clique volta ao automático.">⤢ eixos</button>';host.appendChild(bar);svg._axzBar=bar;
+   const pop=document.createElement('div');pop.className='axzp';pop.hidden=true;host.appendChild(pop);
+   const box=document.createElement('div');box.className='axzbox';host.appendChild(box);
+   const fill=()=>{const oo=O[svg._axz];pop.innerHTML=`<div class="g">${oo.fields.map(([k,l])=>`<div><label>${l}</label><input type="number" step="any" data-k="${k}" value="${fmt(oo.cur[k])}"></div>`).join('')}</div><div class="b"><button type="button" class="ap">Aplicar</button><button type="button" class="au">Automático</button></div>${oo.map?'<p style="margin:8px 0 0;font-size:12px;color:var(--mute)">Com o mouse: arraste um retângulo no gráfico para ampliar; duplo clique volta ao automático.</p>':''}`;
+    pop.querySelector('.ap').onclick=()=>{const r={};pop.querySelectorAll('input').forEach(i=>{const v=parseFloat(String(i.value).replace(',','.'));if(isFinite(v))r[i.dataset.k]=v;});pop.hidden=true;set(svg._axz,r);};
+    pop.querySelector('.au').onclick=()=>{pop.hidden=true;reset(svg._axz);};
+    pop.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')pop.querySelector('.ap').click();if(e.key==='Escape')pop.hidden=true;}));};
+   bar.querySelector('.ze').onclick=()=>{if(pop.hidden){fill();pop.hidden=false;pop.querySelector('input')?.focus();}else pop.hidden=true;};
+   bar.querySelector('.za').onclick=()=>{pop.hidden=true;reset(svg._axz);};
+   const pt=e=>{const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;return {x:(e.clientX-r.left)*vb.width/r.width,y:(e.clientY-r.top)*vb.height/r.height};};
+   let s0=null;
+   svg.addEventListener('pointerdown',e=>{const oo=O[svg._axz],b=oo&&oo.map;if(!b||e.pointerType==='touch'||e.button!==0)return;const p=pt(e);if(p.x<b.l||p.x>b.r||p.y<b.t||p.y>b.b)return;s0={p,cx:e.clientX,cy:e.clientY};try{svg.setPointerCapture(e.pointerId);}catch(_){}});
+   svg.addEventListener('pointermove',e=>{if(!s0)return;const hr=host.getBoundingClientRect(),sr=svg.getBoundingClientRect(),b=O[svg._axz].map;box.style.display='block';box.style.left=(Math.min(s0.cx,e.clientX)-hr.left)+'px';box.style.width=Math.abs(e.clientX-s0.cx)+'px';
+    if(b.xOnly){box.style.top=(sr.top-hr.top)+'px';box.style.height=sr.height+'px';}else{box.style.top=(Math.min(s0.cy,e.clientY)-hr.top)+'px';box.style.height=Math.abs(e.clientY-s0.cy)+'px';}});
+   const end=e=>{if(!s0)return;box.style.display='none';const p=pt(e),q=s0.p;s0=null;const b=O[svg._axz].map;if(Math.abs(p.x-q.x)<6&&(b.xOnly||Math.abs(p.y-q.y)<6))return;
+    const cx=v=>Math.min(b.r,Math.max(b.l,v)),cy=v=>Math.min(b.b,Math.max(b.t,v)),r={x0:b.ix(cx(Math.min(p.x,q.x))),x1:b.ix(cx(Math.max(p.x,q.x)))};
+    if(!b.xOnly&&Math.abs(p.y-q.y)>=6){r.y0=b.iy(cy(Math.max(p.y,q.y)));r.y1=b.iy(cy(Math.min(p.y,q.y)));}set(svg._axz,r);};
+   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',()=>{s0=null;box.style.display='none';});
+   svg.addEventListener('dblclick',()=>{if(O[svg._axz].map)reset(svg._axz);});}
+  svg.style.cursor=o.map?'crosshair':'';svg._axzBar.querySelector('.za').hidden=!R[o.id];}
+ return {get:id=>R[id]||{},plot,set,reset};})();
+// eixo linear com mínimo e máximo; devolve também as inversas para o zoom
+function axes2(svg,W,H,m,x0,x1,y0,y1,xl,yl,yfmt){const sx=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),sy=y=>H-m.b-(y-y0)/(y1-y0)*(H-m.t-m.b);
+ const ix=p=>x0+(p-m.l)/(W-m.l-m.r)*(x1-x0),iy=p=>y0+(H-m.b-p)/(H-m.t-m.b)*(y1-y0);let s='';const dx=nice(x1-x0),dy=nice(y1-y0);
+ for(let x=Math.ceil(x0/dx-1e-9)*dx;x<=x1+1e-9;x+=dx)s+=`<line x1="${sx(x)}" x2="${sx(x)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--grid)"/><text x="${sx(x)}" y="${H-m.b+16}" text-anchor="middle" fill="var(--mute)">${f(Math.abs(x)<dx*1e-6?0:x,dx<0.1?2:dx<1?1:0)}</text>`;
+ for(let y=Math.ceil(y0/dy-1e-9)*dy;y<=y1+1e-9;y+=dy)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${sy(y)+4}" text-anchor="end" fill="var(--mute)">${yfmt(Math.abs(y)<dy*1e-6?0:y,dy)}</text>`;
+ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="1.5"/><text x="${W-m.r}" y="${H-6}" text-anchor="end" fill="var(--ink)" font-weight="600">${xl}</text><text x="${m.l+6}" y="${m.t-6}" fill="var(--ink)" font-weight="600">${yl}</text>`;
+ return {s,sx,sy,ix,iy,map:{l:m.l,r:W-m.r,t:m.t,b:H-m.b,ix,iy}};}
+const zr=(z,k,d)=>z[k]!=null&&isFinite(z[k])?z[k]:d;
+
+
+const fvg=v=>{const r=Math.round(v*100)/100;return f(r,Number.isInteger(r)?0:Number.isInteger(r*10)?1:2);};
+function parseVges(t){t=t.trim();const semi=t.includes(';');
+ const tok=semi?t.split(/[;\s]+/).map(x=>x.replace(',','.')):t.split(/,\s+|[\s]+|,(?=\S)/);
+ return [...new Set(tok.map(x=>parseFloat(String(x).replace(/[^0-9.\-]/g,''))).filter(v=>v>0&&v<60).map(v=>Math.round(v*1000)/1000))].sort((a,b)=>a-b);}
+const vgT={dev:null,cir:null};
+function vgeList(P){
+ if(mode==='cir'){const vq=+$('pot').value/100*12;
+  if(vgT.cir!=null){const a=parseVges($('vges').value);if(a.length)return {arr:a,vq};}
+  const arr=[...new Set([+(st.vt??P.VT+0.05).toFixed(2),5,5.5,6])].sort((a,b)=>a-b);
+  if(document.activeElement!==$('vges'))$('vges').value=arr.join(', ');return {arr,vq};}
+ return {arr:parseVges($('vges').value),vq:+$('pot').value/100*+$('vgg').value};
+}
+
+function drawOut(){
+ const svg=$('out'),W=svg.clientWidth||700,H=Math.max(300,Math.min(480,W*0.62)),m={l:58,r:62,t:24,b:40};
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+ const T=+$('temp').value,P=params(par,T),P125=params(par,125);
+ const Vcc=+$('vcc').value,Rc=+$('rc').value,showL=$('showL').checked;
+ const {arr,vq}=vgeList(P),zid='out-'+mode,z=AXZ.get(zid);
+ const xmaxA=mode==='cir'?Math.max(Vcc,4)*1.08:+$('vcemax').value||20;
+ const x0=zr(z,'x0',0),x1=zr(z,'x1',xmaxA);
+ const N=160,samp=fn=>{const pts=[];for(let i=0;i<=N;i++){const x=x0+(x1-x0)*i/N;pts.push([x,fn(x)]);}return pts;};
+ const curves=arr.map(v=>({v,pts:samp(x=>icOf(x,v,P))})),Pb=params(base.p,T),ghost=pChanged()?arr.map(v=>samp(x=>icOf(x,v,Pb))):[];
+ let ymaxA=+$('icmax').value;
+ if(!(ymaxA>0))ymaxA=mode==='cir'?Math.max(Vcc,4)/Rc*1.25:Math.max(1e-3,...curves.map(c=>c.pts[N][1]),...ghost.map(g=>g[N][1]))*1.1;
+ const y0=zr(z,'y0',0),y1=zr(z,'y1',ymaxA),xmax=x1,ymax=y1;
+ const unit=y1<1?'mA':'A',k=y1<1?1000:1;
+ const ax=axes2(svg,W,H,m,x0,x1,y0,y1,'V<tspan font-size="9" dy="3">CE</tspan><tspan dy="-3"> (V)</tspan>',`I<tspan font-size="9" dy="3">C</tspan><tspan dy="-3"> (${unit})</tspan>`,(y,d)=>f(y*k,d*k<1?2:d*k<10?1:0));
+ const {sx,sy}=ax;let s=ax.s+`<clipPath id="cp"><rect x="${m.l}" y="${m.t-2}" width="${W-m.l-m.r}" height="${H-m.t-m.b+2}"/></clipPath><g clip-path="url(#cp)">`;
+ ghost.forEach(g=>{s+=`<path d="${path(g,sx,sy)}" fill="none" stroke="var(--mute)" stroke-width="1.4" stroke-dasharray="6 4" opacity=".75"/>`;});
+ curves.forEach((c,i)=>{s+=`<path d="${path(c.pts,sx,sy)}" fill="none" stroke="${pal(i)}" stroke-width="2.2"/>`;
+  if($('showT').checked){s+=`<path d="${path(samp(x=>icOf(x,c.v,P125)),sx,sy)}" fill="none" stroke="${pal(i)}" stroke-width="1.6" stroke-dasharray="2 4"/>`;}});
+ if($('showB').checked){const bp=[[0,0]];const vmax=Math.max(...arr,15)+2;for(let v=P.VT+0.01;v<=vmax;v+=(vmax-P.VT)/120){const b=bound(v,P);if(b)bp.push([b.Vce,b.Ic]);}
+  s+=`<path d="${path(bp,sx,sy)}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="7 5"/>`;}
+ if(showL){s+=`<line x1="${sx(0)}" y1="${sy(Vcc/Rc)}" x2="${sx(Vcc)}" y2="${sy(0)}" stroke="var(--acc)" stroke-width="2.4"/>`;
+  const Q=opPoint(Vcc,Rc,vq,P);
+  s+=`<path d="${path(samp(x=>icOf(x,vq,P)),sx,sy)}" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="5 3"/><circle cx="${sx(Q.Vce)}" cy="${sy(Q.Ic)}" r="6" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>`;}
+ s+='</g>';
+ {let lastY=1e9;curves.map((c,i)=>({c,i,y:c.pts[N][1]})).filter(o=>o.y<y0+(y1-y0)*1.02&&o.y>y0).sort((p,q)=>p.y-q.y).forEach(o=>{let py=Math.min(sy(o.y)+4,H-m.b+2);if(py>lastY-11)py=lastY-11;lastY=py;if(py<m.t)return;s+=`<text x="${W-m.r+4}" y="${py}" fill="${pal(o.i)}" font-weight="600">${fvg(o.c.v)} V</text>`;});}
+ if(y0<=0)s+=`<text x="${sx(x0+(x1-x0)*0.55)}" y="${sy(Math.max(0,y0))-8}" fill="var(--mute)">Corte (V<tspan font-size="9" dy="3">GE</tspan><tspan dy="-3"> &lt; ${f(P.VT,2)} V)</tspan></text>`;
+ if(ghost.length)s+=`<text x="${m.l+8}" y="${m.t+14}" fill="var(--mute)">- - - preset original (${base.name.split(' — ')[0]})</text>`;
+ if(!showL&&!z.y1&&!ghost.length)s+=`<text x="${sx(x0+(x1-x0)*0.55)}" y="${m.t+14}" fill="var(--mute)">Ativa →</text>`;
+ s+=`<line id="hx" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/><circle id="hp" r="4" fill="var(--ink)" visibility="hidden"/>`;
+ svg.innerHTML=s;
+ AXZ.plot(svg,{id:zid,redraw:drawOut,fields:[['x0','V<sub>CE</sub> mín (V)'],['x1','V<sub>CE</sub> máx (V)'],['y0','I<sub>C</sub> mín (A)'],['y1','I<sub>C</sub> máx (A)']],cur:{x0,x1,y0,y1},map:ax.map});
+ svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width;const v=ax.ix(x);if(v<x0||v>x1)return;
+  const hx=svg.querySelector('#hx');hx.setAttribute('x1',x);hx.setAttribute('x2',x);hx.setAttribute('y1',m.t);hx.setAttribute('y2',H-m.b);hx.setAttribute('visibility','visible');
+  $('outread').innerHTML=`V<sub>CE</sub> = ${f(v,2)} V → `+curves.map(c=>`${fvg(c.v)} V: <b>${fA(icOf(v,c.v,P))}</b>`).join(' · ');};
+ if(showL){const Q=opPoint(Vcc,Rc,vq,P);svg.onpointerleave=()=>{$('outread').innerHTML=`Ponto Q (V<sub>GE</sub> = ${f(vq,2)} V): V<sub>CE</sub> = ${f(Q.Vce,2)} V, I<sub>C</sub> = ${fA(Q.Ic)}`;};svg.onpointerleave();}
+ else svg.onpointerleave=null;
+}
+
+function drawTr(){
+ const svg=$('tr'),W=svg.clientWidth||700,H=Math.max(220,Math.min(300,W*0.38)),m={l:58,r:20,t:24,b:40};
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+ const vce=+$('trv').value||10,T=+$('temp').value,P=params(par,T),P125=params(par,125),z=AXZ.get('tr');
+ const x0=zr(z,'x0',0),x1=zr(z,'x1',Math.max(15,par.VT+8)),N=160,pts=[],p2=[],gh=[],Pb=params(base.p,T),hasG=pChanged();
+ for(let i=0;i<=N;i++){const v=x0+(x1-x0)*i/N;pts.push([v,icOf(vce,v,P)]);p2.push([v,icOf(vce,v,P125)]);if(hasG)gh.push([v,icOf(vce,v,Pb)]);}
+ const y0=zr(z,'y0',0),y1=zr(z,'y1',Math.max(...pts.map(p=>p[1]),...gh.map(p=>p[1]),...($('showT').checked?p2.map(p=>p[1]):[0]))*1.1||1);
+ const ax=axes2(svg,W,H,m,x0,x1,y0,y1,'V<tspan font-size="9" dy="3">GE</tspan><tspan dy="-3"> (V)</tspan>','I<tspan font-size="9" dy="3">C</tspan><tspan dy="-3"> (A)</tspan>',(y,d)=>f(y,d<0.1?2:d<1?1:0));
+ let s=ax.s+`<clipPath id="cptr"><rect x="${m.l}" y="${m.t-2}" width="${W-m.l-m.r}" height="${H-m.t-m.b+2}"/></clipPath><g clip-path="url(#cptr)">${hasG?`<path d="${path(gh,ax.sx,ax.sy)}" fill="none" stroke="var(--mute)" stroke-width="1.4" stroke-dasharray="6 4"/>`:''}<path d="${path(pts,ax.sx,ax.sy)}" fill="none" stroke="var(--sky)" stroke-width="2.4"/>`;
+ if($('showT').checked)s+=`<path d="${path(p2,ax.sx,ax.sy)}" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-dasharray="2 4"/>`;
+ if(P.VT>x0&&P.VT<x1)s+=`<line x1="${ax.sx(P.VT)}" x2="${ax.sx(P.VT)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="${ax.sx(P.VT)+4}" y="${H-m.b-6}" fill="var(--mute)">V<tspan font-size="9" dy="3">T</tspan><tspan dy="-3"> = ${f(P.VT,2)} V</tspan></text>`;
+ s+='</g>';if($('showT').checked)s+=`<text x="${W-m.r}" y="${m.t+12}" text-anchor="end" fill="var(--acc)">125 °C</text>`;
+ svg.innerHTML=s;
+ AXZ.plot(svg,{id:'tr',redraw:drawTr,fields:[['x0','V<sub>GE</sub> mín (V)'],['x1','V<sub>GE</sub> máx (V)'],['y0','I<sub>C</sub> mín (A)'],['y1','I<sub>C</sub> máx (A)']],cur:{x0,x1,y0,y1},map:ax.map});
+}
+
+const RLEAK=1e7; // fuga C-E equivalente (≈1 µA em 10 V)
+const VCCS=[0,2,4,6,8,10,12,14,16,18,20];
+const TABS=[{id:'t2',n:2,alvo:()=>st.vt},{id:'t3',n:3,alvo:()=>st.alvo.t3},{id:'t4',n:4,alvo:()=>st.alvo.t4},{id:'t5',n:5,alvo:()=>st.alvo.t5}];
+const ROTEIRO={t3:5,t4:5.5,t5:6};
+const passoTab=(id,n,ltr)=>({id,nome:()=>`${ltr}. Tabela ${n} — V<sub>GE</sub> = ${f(st.alvo[id],2)} V`,txt:()=>`Ajuste o potenciômetro até V<sub>GE</sub> ≈ ${f(st.alvo[id],3)} V (≈ ${f(st.alvo[id]/12*100,1)} %). Para cada V<sub>CC</sub> de 0 a 20 V, clique em Registrar.`});
+const STEPS=[
+ {id:'c',nome:()=>'c. Tensão de limiar V<sub>T</sub>',txt:()=>'Coloque V<sub>CC</sub> = 12 V e suba o potenciômetro devagar (use o botão + para o ajuste fino) até V<sub>CE</sub> cair um pouco abaixo de 12 V. Clique em Registrar para anotar V<sub>T</sub>.'},
+ {id:'t2',nome:()=>'d. Tabela 2 — V<sub>GE</sub> = V<sub>T</sub>',txt:()=>st.vt==null?'Faça antes a etapa c (registrar V<sub>T</sub>).':`Deixe V<sub>GE</sub> = V<sub>T</sub> = ${f(st.vt,3)} V. Para cada V<sub>CC</sub> de 0 a 20 V, de 2 em 2 V, clique em Registrar.`},
+ passoTab('t3',3,'e–f'),passoTab('t4',4,'g–h'),passoTab('t5',5,'i–j')];
+const KEY='igbt-bancada-v1';
+const novo=()=>({vt:null,t2:{},t3:{},t4:{},t5:{},alvo:{...ROTEIRO}});
+let st=novo(),etapa='c';
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')st={...st,...s,alvo:{...ROTEIRO,...(s.alvo||{})}};}catch(e){}
+const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+
+function medir(){ // leitura da bancada
+ const P=params(par,+$('temp').value),Vcc=+$('vcc').value,Rc=+$('rc').value||100,vge=+$('pot').value/100*12;
+ let lo=0,hi=Vcc;for(let i=0;i<80;i++){const v=(lo+hi)/2;if(icOf(v,vge,P)+v/RLEAK-(Vcc-v)/Rc>0)hi=v;else lo=v;}
+ const vce=(lo+hi)/2,vrc=Vcc-vce,ic=vrc/Rc,b=bound(vge,P);
+ const reg=vge<=P.VT?'Corte':(b&&vce<=b.Vce?'Saturação':'Ativa');
+ return {vge,vce,vrc,ic,Vcc,Rc,reg};
+}
+const zz=(x1,y1,x2,y2,n=6,a=9)=>{const vx=x2>x1;let d=`M${x1} ${y1}`;for(let i=1;i<=n*2;i++){const t=i/(n*2+1);const x=x1+(x2-x1)*t,y=y1+(y2-y1)*t,o=(i%2?a:-a);d+=vx?` L${x} ${y+o}`:` L${x+o} ${y}`;}return d+` L${x2} ${y2}`;};
+function esquema(L){
+ const k=+$('pot').value/100,yw=215-k*130;
+ const v=(x,y,t,c='var(--acc)')=>`<text x="${x}" y="${y}" fill="${c}" font-size="16">${t}</text>`;
+ $('esq').innerHTML=`<g fill="none" stroke="currentColor" stroke-width="2.2">
+ <path d="M60 60 H180 V75"/><path d="M60 60 V140"/><path d="M42 140 H78 M50 152 H70" /><path d="M60 152 V265 H600 V200"/><path d="M180 225 V265"/>
+ <path d="${zz(180,75,180,225,7,10)}"/>
+ <path d="M232 ${yw} H198"/><path d="M198 ${yw} l9 -6 v12 z" fill="currentColor"/><path d="M232 ${yw} H250 V170 H300"/>
+ <path d="M300 148 V192"/><path d="M310 142 V198"/><path d="M310 155 L345 130 V60 H400"/><path d="${zz(400,60,500,60,6,9)}"/><path d="M500 60 H600 V130"/>
+ <path d="M310 185 L345 210 V265"/><path d="M345 210 l-12 -2 l6 -9 z" fill="currentColor"/>
+ <circle cx="600" cy="165" r="34"/><path d="M574 190 L626 140"/><path d="M626 140 l-12 3 l9 9 z" fill="currentColor"/>
+ <path d="M330 265 H360 M336 272 H354 M342 279 H348"/></g>
+ <g fill="currentColor" font-size="15">
+ <text x="8" y="130">V<tspan font-size="11" dy="4">GG</tspan><tspan dy="-4">=12 V</tspan></text><text x="84" y="138">+</text>
+ <text x="118" y="150">Pot-1</text><text x="118" y="168" font-weight="400">5 kΩ</text>
+ <text x="285" y="140">G</text><text x="352" y="128">C</text><text x="352" y="222">E</text>
+ <text x="420" y="40">R<tspan font-size="11" dy="4">C</tspan><tspan dy="-4"> = ${f(L.Rc,1)} Ω</tspan></text>
+ <text x="642" y="160">V<tspan font-size="11" dy="4">CC</tspan></text><text x="642" y="180" fill="var(--acc)">${f(L.Vcc,0)} V</text></g>
+ ${v(196,yw>120?yw-12:yw+24,f(k*100,1)+' %','var(--mute)')}
+ ${v(240,245,'V<tspan font-size="11" dy="4">GE</tspan><tspan dy="-4"> = '+f(L.vge,3)+' V</tspan>')}
+ ${v(372,170,'V<tspan font-size="11" dy="4">CE</tspan><tspan dy="-4"> = '+f(L.vce,3)+' V</tspan>')}
+ ${v(410,95,'V<tspan font-size="11" dy="4">RC</tspan><tspan dy="-4"> = '+f(L.vrc,3)+' V</tspan>')}
+ ${v(410,118,'I<tspan font-size="11" dy="4">C</tspan><tspan dy="-4"> = '+f(L.ic*1000,2)+' mA ←</tspan>')}`;
+}
+function bancada(){
+ const L=medir();
+ $('potv').textContent=f(+$('pot').value,1);$('vgev').textContent=f(L.vge,3);$('vccv').textContent=f(L.Vcc,0)+' V';
+ $('mvge').textContent=f(L.vge,3)+' V';$('mvce').textContent=f(L.vce,3)+' V';
+ $('mvrc').textContent=L.vrc<1?f(L.vrc*1000,2)+' mV':f(L.vrc,3)+' V';$('mic').textContent=L.ic<1e-3?f(L.ic*1e6,1)+' µA':f(L.ic*1000,2)+' mA';
+ $('regiao').textContent='Região: '+L.reg;$('regiao').className='reg'+(L.reg==='Corte'?'':' on');
+ esquema(L);tabelas();
+}
+function passos(){
+ $('steps').innerHTML=STEPS.map(s=>`<button data-s="${s.id}" aria-pressed="${s.id===etapa}">${s.nome()}${s.id==='c'&&st.vt!=null?' ✓ '+f(st.vt,3)+' V':''}${s.id!=='c'?` <span class="small">(${Object.keys(st[s.id]).length}/11)</span>`:''}</button>`).join('');
+ $('instr').innerHTML=STEPS.find(s=>s.id===etapa).txt();
+}
+function tabelas(){
+ const Vcc=+$('vcc').value;
+ $('tabs').innerHTML=TABS.map(t=>{const d=st[t.id],a=t.alvo();
+  const cel=(fn)=>VCCS.map(v=>`<td class="${etapa===t.id&&v===Vcc?'cur':''}">${d[v]?fn(d[v]):''}</td>`).join('');
+  return `<div class="tb${etapa===t.id?' act':''}"><h3><span>Tabela ${t.n} – Medidas para V<sub>GE</sub> = ${t.id==='t2'?'V<sub>T</sub> = '+(a==null?'____':f(a,3)+' V'):f(a,2)+' V'}</span></h3>
+  <div class="scroll"><table><thead><tr><th>V<sub>CC</sub> (V)</th>${VCCS.map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>
+  <tr><td>V<sub>CE</sub> (V)</td>${cel(p=>f(p.vce,2))}</tr><tr><td>V<sub>RC</sub> (V)</td>${cel(p=>f(p.vrc,3))}</tr><tr><td>I<sub>C</sub> (mA)</td>${cel(p=>f(p.ic*1000,2))}</tr></tbody></table></div></div>`;}).join('');
+ fig4();
+}
+function fig4(){
+ const svg=$('fig4'),W=svg.clientWidth||700,H=Math.max(260,Math.min(420,W*0.55)),m={l:58,r:80,t:24,b:40};
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+ const ser=TABS.map((t,i)=>({t,i,pts:VCCS.filter(v=>st[t.id][v]).map(v=>[st[t.id][v].vce,st[t.id][v].ic*1000])}));
+ const z=AXZ.get('fig4'),ymax=zr(z,'y1',Math.max(10,...ser.flatMap(s=>s.pts.map(p=>p[1])))*1.1),xm=zr(z,'x1',Math.max(2,...ser.flatMap(s=>s.pts.map(p=>p[0])))*1.1),fx0=zr(z,'x0',0),fy0=zr(z,'y0',0);
+ const ax=axes2(svg,W,H,m,fx0,xm,fy0,ymax,'V<tspan font-size="9" dy="3">CE</tspan><tspan dy="-3"> (V)</tspan>','I<tspan font-size="9" dy="3">C</tspan><tspan dy="-3"> (mA)</tspan>',(y,d)=>f(y,d<0.1?2:d<1?1:0));
+ const cor=['var(--mute)','var(--sky)','var(--acc)','var(--ink)'];
+ const Rc=+$('rc').value||100;
+ let s=ax.s+`<clipPath id="cp4"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath><line clip-path="url(#cp4)" x1="${ax.sx(0)}" y1="${ax.sy(20/Rc*1000)}" x2="${ax.sx(20)}" y2="${ax.sy(0)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+ {const xt=Math.min(xm*0.55,20*0.5),yt=(20-xt)/Rc*1000;if(yt<ymax)s+=`<text x="${ax.sx(xt)+8}" y="${ax.sy(yt)-8}" fill="var(--mute)">reta de carga, V<tspan font-size="9" dy="3">CC</tspan><tspan dy="-3"> = 20 V (limite das medidas)</tspan></text>`;}
+ ser.forEach(({t,i,pts})=>{if(!pts.length)return;const sp=[...pts].sort((a,b)=>a[0]-b[0]);
+  s+=`<g clip-path="url(#cp4)"><path d="${path(sp,ax.sx,ax.sy)}" fill="none" stroke="${cor[i]}" stroke-width="2"/>`+sp.map(p=>`<circle cx="${ax.sx(p[0])}" cy="${ax.sy(p[1])}" r="4" fill="${cor[i]}"/>`).join('')+'</g>';
+  const l=[...sp].reverse().find(p=>p[0]>=fx0&&p[0]<=xm&&p[1]>=fy0&&p[1]<=ymax);if(l)s+=`<text x="${Math.min(ax.sx(l[0])+8,W-m.r+4)}" y="${ax.sy(l[1])+4}" fill="${cor[i]}" font-weight="600">Tab. ${t.n}</text>`;});
+ if(ser.every(x=>!x.pts.length))s+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)">Registre leituras para ver as curvas aqui.</text>`;
+ svg.innerHTML=s;
+ AXZ.plot(svg,{id:'fig4',redraw:fig4,fields:[['x0','V<sub>CE</sub> mín (V)'],['x1','V<sub>CE</sub> máx (V)'],['y0','I<sub>C</sub> mín (mA)'],['y1','I<sub>C</sub> máx (mA)']],cur:{x0:fx0,x1:xm,y0:fy0,y1:ymax},map:ax.map});
+}
+function msg(t,warn){$('msg').innerHTML=t;$('msg').className=warn?'warn':'';}
+function registrar(){
+ const L=medir();
+ if(etapa==='c'){st.vt=L.vge;salvar();passos();tabelas();
+  msg(L.Vcc!==12?`V<sub>T</sub> = ${f(L.vge,3)} V registrado. Atenção: o roteiro pede V<sub>CC</sub> = 12 V nesta etapa.`:(L.reg==='Corte'?`V<sub>T</sub> = ${f(L.vge,3)} V registrado, mas o IGBT ainda está em corte (V<sub>CE</sub> = V<sub>CC</sub>). Suba um pouco o potenciômetro e registre de novo.`:`V<sub>T</sub> = ${f(L.vge,3)} V registrado (V<sub>CE</sub> = ${f(L.vce,2)} V).`),L.Vcc!==12||L.reg==='Corte');return;}
+ if(L.Vcc>20){msg('A tabela vai até V<sub>CC</sub> = 20 V.',true);return;}
+ const t=TABS.find(x=>x.id===etapa),a=t.alvo();
+ st[etapa][L.Vcc]={vce:L.vce,vrc:L.vrc,ic:L.ic,vge:L.vge};salvar();passos();tabelas();
+ const ok=a!=null&&Math.abs(L.vge-a)<=0.03;
+ msg(`Tabela ${t.n}, V<sub>CC</sub> = ${L.Vcc} V: V<sub>CE</sub> = ${f(L.vce,2)} V, I<sub>C</sub> = ${f(L.ic*1000,2)} mA.`+(ok?'':` Atenção: V<sub>GE</sub> = ${f(L.vge,3)} V, mas a tabela pede ${a==null?'V<sub>T</sub> (faça a etapa c)':f(a,3)+' V'}.`),!ok);
+}
+function csv(){let o='';TABS.forEach(t=>{const d=st[t.id],a=t.alvo();o+=`Tabela ${t.n} - VGE = ${a==null?'VT':f(a,3)} V\nVCC (V);${VCCS.join(';')}\n`;
+ [['VCE (V)','vce',1,3],['VRC (V)','vrc',1,3],['IC (mA)','ic',1000,3]].forEach(([n,k,s,d2])=>o+=n+';'+VCCS.map(v=>d[v]?f(d[v][k]*s,d2):'').join(';')+'\n');o+='\n';});return 'VT (V);'+(st.vt==null?'':f(st.vt,3))+'\n\n'+o;}
+
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;etapa=b.dataset.s;passos();tabelas();msg('');};
+$('registrar').onclick=registrar;
+const nudge=(id,d)=>{const el=$(id);el.value=Math.min(+el.max,Math.max(+el.min,+el.value+d));all();};
+$('potm').onclick=()=>nudge('pot',-0.1);$('potp').onclick=()=>nudge('pot',0.1);$('vccm').onclick=()=>nudge('vcc',-2);$('vccp').onclick=()=>nudge('vcc',2);
+$('copiar').onclick=()=>{navigator.clipboard.writeText(csv()).then(()=>msg('Tabelas copiadas. Cole no Excel ou no Sheets.')).catch(()=>msg('Não foi possível copiar neste navegador.',true));};
+$('limpar').onclick=()=>{$('confirm').hidden=false;};$('naoLimpar').onclick=()=>{$('confirm').hidden=true;};
+$('simLimpar').onclick=()=>{st=novo();salvar();$('confirm').hidden=true;alvos();passos();tabelas();msg('Leituras apagadas.');};
+function alvos(){['t3','t4','t5'].forEach(k=>$('a_'+k).value=st.alvo[k]);}
+function setAlvo(k,v){if(!(v>0)||Math.abs(v-st.alvo[k])<1e-9)return;st.alvo[k]=+v.toFixed(3);const n=Object.keys(st[k]).length;st[k]={};salvar();alvos();passos();tabelas();
+ msg(`V<sub>GE</sub> da Tabela ${k.slice(1)} agora é ${f(st.alvo[k],3)} V.`+(n?' As leituras antigas dessa tabela foram apagadas.':''),n>0);}
+['t3','t4','t5'].forEach(k=>$('a_'+k).addEventListener('change',e=>setAlvo(k,parseFloat(e.target.value))));
+$('aRot').onclick=()=>{['t3','t4','t5'].forEach(k=>setAlvo(k,ROTEIRO[k]));};
+$('aSug').onclick=()=>{if(st.vt==null){msg('Registre V<sub>T</sub> primeiro (etapa c).',true);return;}['t3','t4','t5'].forEach((k,i)=>setAlvo(k,st.vt+0.1*(i+1)));};
+alvos();
+
+function pChanged(){return PF.some(([k])=>Math.abs(par[k]-base.p[k])>1e-12*Math.max(1,Math.abs(base.p[k])));}
+function markP(){PF.forEach(([k])=>{const el=$('p_'+k);if(el)el.classList.toggle('chg',Math.abs(par[k]-base.p[k])>1e-12*Math.max(1,Math.abs(base.p[k])));});const n=$('pnote');if(n)n.hidden=!pChanged();}
+function form(){
+ $('pform').innerHTML=PF.map(([k,l])=>`<div><label for="p_${k}">${l}</label><input type="text" inputmode="decimal" id="p_${k}" value="${String(par[k]).replace('.',',')}"></div>`).join('');
+ PF.forEach(([k])=>$('p_'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value.replace(',','.'));const ok=isFinite(v)&&(v>0||((k==='dVT'||k==='lam')&&v>=0));e.target.classList.toggle('bad',!ok&&e.target.value.trim()!=='');if(ok){par[k]=v;markP();all();}}));
+ markP();
+}
+function ptab(){
+ $('ptab').innerHTML='<thead><tr><th>Dispositivo</th><th>V<sub>T</sub></th><th>K<sub>P</sub></th><th>K<sub>F</sub></th><th>β</th><th>R<sub>d</sub></th><th>I<sub>s</sub>, n</th><th>λ</th><th>V<sub>CE(on)</sub> modelo</th><th>Datasheet</th></tr></thead><tbody>'+
+ PRESETS.map(p=>{const P=params(p.p,25);return `<tr><td>${p.name.split(' — ')[0]}</td><td>${f(p.p.VT,1)} V</td><td>${f(p.p.KP,1)}</td><td>${f(p.p.KF,1)}</td><td>${f(p.p.beta,1)}</td><td>${f(p.p.Rd*1000,0)} mΩ</td><td>${p.p.Is.toExponential(0)}, ${f(p.p.n,1)}</td><td>${f(p.p.lam,3)}</td><td>${f(vceOf(p.refI,15,P),2)} V @ ${p.refI} A</td><td>${p.ref}</td></tr>`}).join('')+'</tbody>';
+}function ptab2(){$('ptab2').innerHTML='<thead><tr><th>Dispositivo</th><th>Tecnologia</th><th>C<sub>ies</sub></th><th>C<sub>res</sub></th><th>Q<sub>g</sub></th><th>I<sub>C</sub> (100 °C)</th><th>I<sub>CM</sub></th><th>T<sub>j,máx</sub></th><th>R<sub>θJC</sub></th><th>t<sub>f</sub></th><th>Cauda</th></tr></thead><tbody>'+
+ PRESETS.map(p=>{const d=p.dyn;return `<tr><td>${p.name.split(' — ')[0]}</td><td>${p.tec}</td><td>${d.Cies} pF</td><td>${d.Cres} pF</td><td>${d.Qg} nC</td><td>${d.Inom} A</td><td>${d.ICM} A</td><td>${d.Tjmax} °C</td><td>${f(d.RthJC,2)} °C/W</td><td>${d.tf} ns</td><td>${f(d.tail.a*100,0)} % · ${d.tail.tau} ns</td></tr>`}).join('')+'</tbody>';}
+
+function setPreset(i){base=PRESETS[i];par={...base.p};$('preset').value=i;$('bdev').value=i;$('pdesc').innerHTML=base.desc;$('bdesc').innerHTML=base.desc;vgT.dev=null;vgT.cir=null;if(mode==='dev')$('vges').value=base.vges;$('vcemax').value=base.vcemax;form();pbDev&&pbDev();swDev&&swDev();all();}
+function setMode(md){if(md!==mode){if(md==='cir')$('vges').value=vgT.cir??'';else $('vges').value=vgT.dev??base.vges;}mode=md;$('vDev').setAttribute('aria-pressed',md==='dev');$('vCir').setAttribute('aria-pressed',md==='cir');if(md==='cir')$('showL').checked=true;all();}
+function all(){$('tempv').textContent=$('temp').value;drawOut();drawTr();passos();bancada();animUpd&&animUpd();pbUpd&&pbUpd();}
+
+$('preset').innerHTML=PRESETS.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
+$('bdev').innerHTML=$('preset').innerHTML;$('bdev').onchange=e=>{setPreset(+e.target.value);if(Object.keys(st.t2).length+Object.keys(st.t3).length+Object.keys(st.t4).length+Object.keys(st.t5).length)msg('Dispositivo trocado. As leituras já registradas continuam nas tabelas: use "Limpar tudo" para recomeçar e refaça a etapa c (o V<sub>T</sub> muda).',true);};
+$('preset').onchange=e=>setPreset(+e.target.value);
+$('preset-reset').onclick=()=>setPreset(+$('preset').value);
+$('vDev').onclick=()=>setMode('dev');$('vCir').onclick=()=>setMode('cir');
+$('vges').addEventListener('input',e=>{const t=e.target.value.trim();vgT[mode]=t===''?null:e.target.value;});
+['temp','vges','vcemax','icmax','showB','showL','showT','trv','vcc','rc','pot'].forEach(id=>$(id).addEventListener('input',all));
+const ro=new ResizeObserver(()=>{drawOut();drawTr();fig4();});ro.observe($('out'));ro.observe($('fig4'));
+// ===== Animação 3D =====
+let animUpd=null,animShow=null;
+(function(){
+ const box=$('stage'),lbls=$('lbls');
+ const sync=()=>{$('g_pot').value=$('pot').value;$('g_vcc').value=$('vcc').value;};
+ const setB=(id,v)=>{$(id).value=v;all();};
+ $('g_pot').addEventListener('input',e=>setB('pot',e.target.value));
+ $('g_vcc').addEventListener('input',e=>setB('vcc',e.target.value));
+ $('g_potm').onclick=()=>nudge('pot',-0.1);$('g_potp').onclick=()=>nudge('pot',0.1);
+ $('g_vccm').onclick=()=>nudge('vcc',-2);$('g_vccp').onclick=()=>nudge('vcc',2);
+ const TXT={Corte:'V<sub>GE</sub> &lt; V<sub>T</sub>: não há canal sob a porta. A junção p/n⁻ fica reversa e a região de depleção sustenta toda a tensão: V<sub>CE</sub> = V<sub>CC</sub> e I<sub>C</sub> ≈ 0.',
+  Ativa:'O canal existe, mas está estrangulado (pinch-off) do lado do dreno. Quem limita I<sub>C</sub> é V<sub>GE</sub>, e a tensão que sobra cai na região de depleção. É a região do patamar.',
+  'Saturação':'O canal está completo e a deriva n⁻ fica inundada de elétrons e lacunas (modulação de condutividade). V<sub>CE</sub> cai para ≈ 0,8 V e I<sub>C</sub> ≈ V<sub>CC</sub>/R<sub>C</sub> passa a ser limitada pelo resistor.'};
+ let L=null;
+ function hud(){L=medir();sync();
+  $('g_potv').textContent=f(+$('pot').value,1)+' % → '+f(L.vge,2)+' V';$('g_vccv').textContent=f(L.Vcc,0)+' V';
+  $('h_vge').textContent=f(L.vge,3)+' V';$('h_vce').textContent=f(L.vce,3)+' V';$('h_ic').textContent=L.ic<1e-3?f(L.ic*1e6,1)+' µA':f(L.ic*1000,2)+' mA';
+  $('h_reg').textContent='Região: '+L.reg;$('h_reg').className='reg'+(L.reg==='Corte'?'':' on');$('hudtxt').innerHTML=TXT[L.reg];
+  if(S)S.upd();}
+ animUpd=hud;
+ let S=null,visible=false,shown=false;
+ animShow=on=>{shown=on;if(on&&!S)init();if(S)S.resize();};
+ function init(){
+  if(typeof THREE==='undefined'){$('a3msg').textContent='Não foi possível carregar a biblioteca 3D (three.js). Verifique a conexão e recarregue a página.';return;}
+  $('a3msg').remove();
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(R.domElement);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,0.1,200);
+  const C0=new THREE.Vector3(2.5,6.5,20.5),T0=new THREE.Vector3(1,2.7,0);cam.position.copy(C0);
+  // controles próprios (girar / zoom) com enquadramento automático
+  const TG=new THREE.Vector3(0.5,3.0,0),HW=11.6,HH=5.0,TH0=0.07,PH0=1.39;
+  let th=TH0,ph=PH0,zf=1,dist=20;
+  function fit(){const t=Math.tan(cam.fov*Math.PI/360);dist=Math.max(HH/t,HW/(t*cam.aspect))*1.04+1.5;}
+  function place(){const d=dist*zf;cam.position.set(TG.x+d*Math.sin(ph)*Math.sin(th),TG.y+d*Math.cos(ph),TG.z+d*Math.sin(ph)*Math.cos(th));cam.lookAt(TG);}
+  const cv=R.domElement,ptrs=new Map();let pinch0=0,zf0=1;
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});box.classList.add('drag');
+   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);zf0=zf;}});
+  cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
+   if(ptrs.size===1){th-=(e.clientX-p.x)*0.008;ph=Math.min(Math.PI*0.49,Math.max(0.15,ph-(e.clientY-p.y)*0.008));}
+   p.x=e.clientX;p.y=e.clientY;
+   if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()];zf=Math.min(2.2,Math.max(0.35,zf0*pinch0/Math.hypot(a.x-b.x,a.y-b.y)));}
+   place();});
+  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;if(!ptrs.size)box.classList.remove('drag');};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();zf=Math.min(2.2,Math.max(0.35,zf*Math.exp(e.deltaY*0.001)));place();},{passive:false});
+  $('z_in').onclick=()=>{zf=Math.max(0.35,zf/1.2);place();};$('z_out').onclick=()=>{zf=Math.min(2.2,zf*1.2);place();};
+  sc.add(new THREE.HemisphereLight(0xffffff,0x334455,0.9));const dl=new THREE.DirectionalLight(0xffffff,0.7);dl.position.set(5,10,8);sc.add(dl);
+  const D=3; // profundidade do chip
+  const mat=(c,o=1,e=0)=>new THREE.MeshStandardMaterial({color:c,transparent:o<1,opacity:o,roughness:.6,metalness:.05,emissive:c,emissiveIntensity:e,depthWrite:o>=1});
+  const boxM=(x0,x1,y0,y1,m,z=D)=>{const g=new THREE.BoxGeometry(x1-x0,y1-y0,z),me=new THREE.Mesh(g,m);me.position.set((x0+x1)/2,(y0+y1)/2,0);sc.add(me);return me;};
+  const edge=me=>{const e=new THREE.LineSegments(new THREE.EdgesGeometry(me.geometry),new THREE.LineBasicMaterial({color:0x7a8ca0,transparent:true,opacity:.6}));e.position.copy(me.position);sc.add(e);};
+  // camadas do chip (corte de uma célula)
+  edge(boxM(-5,5,-0.35,0,mat(0x9aa4ae)));                   // metal coletor
+  const pp=boxM(-5,5,0,0.8,mat(0xe0607a,.5));edge(pp);          // p+ coletor
+  const nd=boxM(-5,5,0.8,4,mat(0x6fb7d9,.22));edge(nd);        // n- deriva
+  const pbL=boxM(-5,-1,3,4,mat(0xf29bb0,.45)),pbR=boxM(1,5,3,4,mat(0xf29bb0,.45));edge(pbL);edge(pbR); // corpo p
+  const npL=boxM(-3.2,-2.2,3.55,4.01,mat(0x3a7bd5,.75)),npR=boxM(2.2,3.2,3.55,4.01,mat(0x3a7bd5,.75)); // n+
+  boxM(-2.4,2.4,4,4.12,mat(0xf4f1e8,.9));                       // óxido
+  const gateM=mat(0xb5562a,1,0);const gate=boxM(-2.3,2.3,4.12,4.6,gateM);edge(gate); // porta (poli)
+  const emL=boxM(-5,-2.6,4,4.4,mat(0x9aa4ae)),emR=boxM(2.6,5,4,4.4,mat(0x9aa4ae));
+  // canal (camada de inversão) e depleção
+  const chM=new THREE.MeshBasicMaterial({color:0x5ec8ff,transparent:true,opacity:0,depthWrite:false});
+  const chL=boxM(-2.2,-1,3.88,4.0,chM,D*0.98),chR=boxM(1,2.2,3.88,4.0,chM,D*0.98);
+  const dpM=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.28,depthWrite:false});
+  const dep=boxM(-5,5,2,3,dpM,D*1.01);
+  const plM=new THREE.MeshBasicMaterial({color:0xc58cff,transparent:true,opacity:0,depthWrite:false});
+  const plasma=boxM(-4.9,4.9,0.85,2.95,plM,D*0.95);
+  // fios do circuito (conv.: +Vcc → Rc → coletor → emissor → −Vcc)
+  const wireM=new THREE.MeshStandardMaterial({color:0x5b6b7b,metalness:.6,roughness:.4});
+  const tube=(pts,r=0.07)=>{for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],len=a.distanceTo(b),g=new THREE.CylinderGeometry(r,r,len,10),m=new THREE.Mesh(g,wireM);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());sc.add(m);}};
+  const V=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+  const loop=[V(10,4.6),V(10,6.8),V(-8,6.8),V(-8,-1.4),V(0,-1.4),V(0,-0.35),V(3.8,4.4),V(3.8,5.4),V(8,5.4),V(8,-1),V(10,-1),V(10,0)];
+  tube(loop.slice(0,6));tube(loop.slice(6));
+  tube([V(-3.8,4.4),V(-3.8,5.4),V(3.8,5.4)]); // barramento do emissor
+  // resistor
+  const rM=new THREE.MeshStandardMaterial({color:0xd8c9a8,emissive:0xff3300,emissiveIntensity:0,roughness:.7});
+  const rr=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,3,24),rM);rr.rotation.z=Math.PI/2;rr.position.set(-3.5,6.8,0);sc.add(rr);
+  [-4.6,-3.9,-3.2,-2.5].forEach((x,i)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.18,24),new THREE.MeshStandardMaterial({color:[0x8b4513,0x111111,0x8b4513,0xd4af37][i]}));b.rotation.z=Math.PI/2;b.position.set(x,6.8,0);sc.add(b);});
+  // fonte Vcc
+  const bat=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,4.4,32),new THREE.MeshStandardMaterial({color:0x2b3440,roughness:.5}));bat.position.set(10,2.3,0);sc.add(bat);
+  const batT=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.3,20),new THREE.MeshStandardMaterial({color:0xc0392b}));batT.position.set(10,4.65,0);sc.add(batT);
+  const lvl=new THREE.Mesh(new THREE.CylinderGeometry(.77,.77,1,32),new THREE.MeshStandardMaterial({color:0xff7a1a,emissive:0xff7a1a,emissiveIntensity:.3}));sc.add(lvl);
+  // porta: fio até o potenciômetro (Vgg + pot)
+  tube([V(0,4.6,0),V(0,4.6,3.2),V(-8,4.6,3.2),V(-8,1.6,3.2)],0.06);
+  const knobBase=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.5,32),new THREE.MeshStandardMaterial({color:0x1d4ed8}));knobBase.position.set(-8,1.1,3.2);sc.add(knobBase);
+  const knob=new THREE.Group();knob.position.set(-8,1.55,3.2);sc.add(knob);
+  const kc=new THREE.Mesh(new THREE.CylinderGeometry(.55,.6,.6,32),new THREE.MeshStandardMaterial({color:0xe5e7eb}));kc.position.y=.25;knob.add(kc);
+  const kmark=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,.5),new THREE.MeshStandardMaterial({color:0xff7a1a}));kmark.position.set(0,.58,.28);knob.add(kmark);
+  // partículas
+  function pool(n,color,size){const pos=new Float32Array(n*3).fill(-999),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+   const p=new THREE.Points(g,new THREE.PointsMaterial({color,size,sizeAttenuation:true,transparent:true,opacity:.95,depthWrite:false}));p.frustumCulled=false;p.renderOrder=5;sc.add(p);
+   return {n,pos,g,parts:Array.from({length:n},()=>({on:false})),acc:0};}
+  const E=pool(1400,0x2f8cff,.16),H=pool(1000,0xff4d4d,.16);
+  const path=pts=>{const seg=[],tot=[0];for(let i=0;i<pts.length-1;i++){seg.push(pts[i].distanceTo(pts[i+1]));tot.push(tot[i]+seg[i]);}return {pts,tot,len:tot[tot.length-1]};};
+  const at=(P,d,out)=>{let i=0;while(i<P.pts.length-2&&P.tot[i+1]<d)i++;const t=Math.min(1,(d-P.tot[i])/(P.tot[i+1]-P.tot[i]||1));return out.copy(P.pts[i]).lerp(P.pts[i+1],t);};
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  function spawnE(pa){const s=Math.random()<.5?-1:1,z=rnd(-D/2+.15,D/2-.15),xr=rnd(-.3,4.6);
+   pa.on=true;pa.d=0;pa.z=z;pa.v=rnd(2.4,3.4);pa.P=path([V(s*2.8,3.8,z),V(s*2.2,3.94,z),V(s*1.05,3.94,z),V(s*rnd(.3,.95),3,z),V(s*xr,.85,z)]);}
+  function spawnH(pa){const s=Math.random()<.5?-1:1,z=rnd(-D/2+.15,D/2-.15),x0=rnd(-.3,4.6);
+   pa.on=true;pa.d=0;pa.z=z;pa.v=rnd(1.2,1.9);pa.P=path([V(s*x0,.7,z),V(s*rnd(1.4,4.6),3.0,z),V(s*rnd(3.4,4.6),3.7,z),V(s*4,4.05,z)]);}
+  const tmp=new THREE.Vector3();
+  function stepPool(Pl,rate,spawn,dt){Pl.acc+=rate*dt;let k=Math.floor(Pl.acc);Pl.acc-=k;
+   for(let i=0;i<Pl.n;i++){const pa=Pl.parts[i];
+    if(!pa.on){if(k>0){spawn(pa);k--;}else{Pl.pos[i*3+1]=-999;continue;}}
+    pa.d+=pa.v*dt;if(pa.d>=pa.P.len){pa.on=false;Pl.pos[i*3+1]=-999;continue;}
+    at(pa.P,pa.d,tmp);Pl.pos[i*3]=tmp.x+rnd(-.03,.03);Pl.pos[i*3+1]=tmp.y+rnd(-.03,.03);Pl.pos[i*3+2]=tmp.z;}
+   Pl.g.attributes.position.needsUpdate=true;}
+  // pontos da corrente nos fios
+  const LP=path(loop),ND=70,dots=new THREE.InstancedMesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({color:0xffd23f}),ND);sc.add(dots);
+  const dm=new THREE.Matrix4();let dOff=0;
+  // rótulos
+  const LB=[['p⁺ coletor',V(-6.4,.4,1.5)],['n⁻ deriva',V(-6.4,1.6,1.5)],['corpo p',V(-6.2,3.4,1.5)],['n⁺ emissor',V(-2.7,3.75,D/2+.4)],['porta',V(0,4.95,1.6)],['canal',V(1.6,3.75,D/2+.5),'ch'],['depleção',V(6.4,2.5,1.5),'dp'],['coletor C',V(1.4,-0.9,0)],['emissor E',V(5,5.85,0)],['R_C',V(-3.5,7.65,0)],['V_CC',V(10,7.3,0)],['Pot (V_GE)',V(-8,2.8,3.2)]]
+   .map(([t,p,k])=>{const d=document.createElement('div');d.className='lb';d.innerHTML=t.replace(/_(\w+)/,'<sub>$1</sub>');lbls.appendChild(d);return {d,p,k};});
+  let W=1,Hh=1;
+  function resize(){W=box.clientWidth||600;Hh=box.clientHeight||400;R.setSize(W,Hh,false);cam.aspect=W/Hh;cam.updateProjectionMatrix();fit();place();}
+  new ResizeObserver(resize).observe(box);resize();
+  let st3={rateE:0,rateH:0,dv:0};
+  function upd(){if(!L)return;const P=params(par,+$('temp').value),Vov=L.vge-P.VT,on=Vov>0;
+   gateM.emissiveIntensity=Math.min(1,L.vge/8)*.9;
+   chM.opacity=on?Math.min(.85,.25+Vov*1.2):0;
+   const pinch=L.reg==='Ativa';[chL,chR].forEach((c,i)=>{c.scale.x=pinch?.71:1;c.position.x=(i?1:-1)*(pinch?1.775:1.6);});
+   const w=Math.min(2.1,.18+.42*Math.sqrt(Math.max(L.vce,0)));dep.scale.y=w;dep.position.y=3-w/2;
+   const ia=Math.max(0,L.ic);st3.rateE=ia>2e-5?420*Math.sqrt(ia/0.25):0;st3.rateH=st3.rateE*P.beta/(1+P.beta)*1.4;
+   plM.opacity=L.reg==='Saturação'?.18:Math.min(.12,ia*.4);
+   st3.dv=ia>2e-5?2.6*Math.sqrt(ia/0.25)+.3:0;
+   const pr=ia*ia*L.Rc;rM.emissiveIntensity=Math.min(.9,pr/6);
+   const hgt=Math.max(.05,L.Vcc/24*4.2);lvl.scale.y=hgt;lvl.position.set(10,.1+hgt/2,0);
+   knob.rotation.y=-(+$('pot').value/100)*Math.PI*1.5+Math.PI*.75;
+   LB.forEach(o=>{if(o.k==='ch')o.d.textContent=on?(pinch?'canal (pinch-off)':'canal'):'sem canal';if(o.k==='dp')o.d.textContent='depleção ≈ '+f(w,1)+' u';});
+  }
+  let last=performance.now(),paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('g_pause').textContent=paused?'Animar':'Pausar';
+  $('g_pause').onclick=()=>{paused=!paused;$('g_pause').textContent=paused?'Animar':'Pausar';};
+  $('g_cam').onclick=()=>{th=TH0;ph=PH0;zf=1;place();};
+  new IntersectionObserver(es=>{visible=es[0].isIntersecting;},{}).observe(box);
+  function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+   if(!shown||!visible)return;
+   if(!paused){stepPool(E,st3.rateE,spawnE,dt);stepPool(H,st3.rateH,spawnH,dt);dOff=(dOff+st3.dv*dt)%(LP.len/ND);}
+   for(let i=0;i<ND;i++){const d=(i*LP.len/ND+dOff)%LP.len;at(LP,d,tmp);const hide=st3.dv===0||(d>LP.tot[5]&&d<LP.tot[6]);dm.makeScale(hide?0:1,hide?0:1,hide?0:1);dm.setPosition(tmp);dots.setMatrixAt(i,dm);}
+   dots.instanceMatrix.needsUpdate=true;
+   R.render(sc,cam);
+   LB.forEach(o=>{const v=o.p.clone().project(cam);const vis=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;o.d.style.display=vis?'':'none';o.d.style.left=((v.x+1)/2*W)+'px';o.d.style.top=((1-v.y)/2*Hh)+'px';});
+  }
+  S={upd,resize};upd();requestAnimationFrame(frame);
+ }
+})();
+
+// ===== Protoboard 3D da bancada =====
+let pbUpd=null,pbShow=null,pbDev=null;
+(function(){
+ const box=$('pb'),lbls=$('pblb');let view3d=false,shown=false,S=null,needs=true;
+ const setView=v=>{view3d=v;$('vw3d').setAttribute('aria-pressed',v);$('vwsch').setAttribute('aria-pressed',!v);$('pbwrap').hidden=!v;$('esq').style.display=v?'none':'block';
+  if(v&&shown&&!S)init();if(S){S.resize();needs=true;}};
+ $('vw3d').onclick=()=>setView(true);$('vwsch').onclick=()=>setView(false);
+ pbShow=on=>{shown=on;if(on&&view3d&&!S)init();if(S){S.resize();needs=true;}};
+ pbUpd=()=>{if(S){S.upd();needs=true;}};
+ pbDev=()=>{if(S){S.dev();needs=true;}};
+ function canvasTex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.anisotropy=4;return {c,g:c.getContext('2d'),t};}
+ function init(){
+  if(typeof THREE==='undefined'){$('pbmsg').textContent='A biblioteca 3D não carregou. Use a vista "Esquema".';setView(false);return;}
+  $('pbmsg').remove();
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(R.domElement);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,0.1,300);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x6b5a48,0.85));const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(-6,14,9);sc.add(dl);
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const std=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:0,...o});
+  const add=(geo,m,x,y,z)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);sc.add(me);return me;};
+  // mesa
+  const tb=canvasTex(256,256);{const g=tb.g;g.fillStyle='#b98a5a';g.fillRect(0,0,256,256);for(let i=0;i<70;i++){g.strokeStyle=`rgba(90,55,25,${Math.random()*.25})`;g.lineWidth=1+Math.random()*2;g.beginPath();const y=Math.random()*256;g.moveTo(0,y);g.bezierCurveTo(80,y+8,170,y-8,256,y+3);g.stroke();}tb.t.wrapS=tb.t.wrapT=THREE.RepeatWrapping;tb.t.repeat.set(4,4);}
+  add(new THREE.BoxGeometry(44,0.4,30),std(0xffffff,{map:tb.t}),1,-0.2,-1);
+  // protoboard
+  const yT=0.85,X=c=>-7.8+c*0.25,ROW={a:-1.75,b:-1.5,c:-1.25,d:-1.0,e:-0.75,f:0.75,g:1.0,h:1.25,i:1.5,j:1.75,'T+':-2.55,'T-':-2.3,'B+':2.3,'B-':2.55};
+  const H=(c,r)=>V(X(c),yT,ROW[r]);
+  add(new THREE.BoxGeometry(16.4,yT,5.8),std(0xf4f3ee,{roughness:.8}),0,yT/2,0);
+  add(new THREE.BoxGeometry(16.2,0.02,0.32),std(0xdcdad2),0,yT+0.005,0);
+  [['T+',-2.8,0xd32f2f],['T-',-2.05,0x1e63c8],['B+',2.05,0xd32f2f],['B-',2.8,0x1e63c8]].forEach(([k,z,c])=>add(new THREE.BoxGeometry(15.6,0.012,0.04),std(c),0,yT+0.006,z));
+  const holes=[];for(let c=0;c<63;c++){for(const r of 'abcdefghij')holes.push([c,r]);if(c>0&&c<62&&c%6!==0)for(const r of ['T+','T-','B+','B-'])holes.push([c,r]);}
+  const hm=new THREE.InstancedMesh(new THREE.BoxGeometry(0.1,0.02,0.1),std(0x3a3a3a),holes.length);const m4=new THREE.Matrix4();
+  holes.forEach(([c,r],i)=>{m4.makeTranslation(X(c),yT+0.003,ROW[r]);hm.setMatrixAt(i,m4);});sc.add(hm);
+  // fio genérico
+  const wire=(pts,col,r=0.055,metal=false)=>{const cv=new THREE.CatmullRomCurve3(pts,false,'centripetal');const me=new THREE.Mesh(new THREE.TubeGeometry(cv,Math.max(24,pts.length*14),r,8,false),std(col,metal?{metalness:.8,roughness:.3}:{roughness:.45}));sc.add(me);return me;};
+  const jumper=(a,b,col,h=0.7)=>{const A=H(...a),B=H(...b),mid=A.clone().lerp(B,.5);mid.y=yT+h;
+   wire([V(A.x,yT-0.15,A.z),V(A.x,yT+0.25,A.z),V(A.x+(B.x-A.x)*.2,yT+h*.9,A.z+(B.z-A.z)*.2),mid,V(B.x-(B.x-A.x)*.2,yT+h*.9,B.z-(B.z-A.z)*.2),V(B.x,yT+0.25,B.z),V(B.x,yT-0.15,B.z)],col);};
+  // IGBT TO-220 (G C E nas colunas 22, 23, 24, linha c)
+  const ig=new THREE.Group();sc.add(ig);const xi=X(23),zi=ROW.c,yb=yT+0.35;
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.9,0.45),std(0x1b1b1b,{roughness:.5}));body.position.set(xi,yb+0.45,zi);ig.add(body);
+  const tab=new THREE.Mesh(new THREE.BoxGeometry(1.0,1.55,0.13),std(0xb8bcc2,{metalness:.85,roughness:.3}));tab.position.set(xi,yb+0.78,zi-0.22);ig.add(tab);
+  const th=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.16,20),std(0x111111));th.rotation.x=Math.PI/2;th.position.set(xi,yb+1.25,zi-0.22);ig.add(th);
+  [22,23,24].forEach(c=>{const l=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.6,0.05),std(0xd9d9d9,{metalness:.9,roughness:.3}));l.position.set(X(c),yT+0.05,zi);ig.add(l);});
+  const lt=canvasTex(256,232),lp=new THREE.Mesh(new THREE.PlaneGeometry(0.96,0.87),new THREE.MeshBasicMaterial({map:lt.t,transparent:true}));lp.position.set(xi,yb+0.45,zi+0.226);ig.add(lp);
+  function devLabel(){const g=lt.g,nm=base.name.split(' ')[0];g.clearRect(0,0,256,232);g.fillStyle='#e8e8e8';g.textAlign='center';
+   g.font='bold 30px Arial';g.fillText(base.mfr||'',128,70);let fs=40;g.font=`bold ${fs}px Arial`;while(g.measureText(nm).width>240&&fs>18){fs-=2;g.font=`bold ${fs}px Arial`;}g.fillText(nm,128,130);
+   g.font='24px Arial';g.fillStyle='#aaa';g.fillText('G   C   E',128,195);lt.t.needsUpdate=true;}
+  // potenciômetro (pernas 8, 10, 12, linha g)
+  const zp=ROW.g+0.35;
+  add(new THREE.BoxGeometry(1.35,0.75,1.0),std(0x1f4fd1),X(10),yT+0.2+0.375,zp);
+  [8,10,12].forEach(c=>add(new THREE.BoxGeometry(0.07,0.5,0.06),std(0xd9d9d9,{metalness:.9}),X(c),yT+0.05,ROW.g));
+  add(new THREE.CylinderGeometry(.13,.13,.4,16),std(0xc9ccd1,{metalness:.8,roughness:.3}),X(10),yT+0.95+0.2,zp);
+  const knob=new THREE.Group();knob.position.set(X(10),yT+1.35,zp);sc.add(knob);
+  const kc=new THREE.Mesh(new THREE.CylinderGeometry(.5,.55,.55,32),std(0x2b2b2b,{roughness:.4}));kc.position.y=.27;knob.add(kc);
+  const km=new THREE.Mesh(new THREE.BoxGeometry(.08,.04,.42),std(0xffffff));km.position.set(0,.56,.22);knob.add(km);
+  // resistor de potência 10 W (cimentado)
+  const xr0=X(28),xr1=X(45),xr=(xr0+xr1)/2,zr=-2.0,yr=yT+0.55;
+  const rM=std(0xf1ece0,{roughness:.9,emissive:0xff2200,emissiveIntensity:0});
+  add(new THREE.BoxGeometry(xr1-xr0,1.0,1.0),rM,xr,yr,zr);
+  const rt=canvasTex(512,96);{const g=rt.g;g.fillStyle='#f1ece0';g.fillRect(0,0,512,96);g.fillStyle='#333';g.font='bold 44px Arial';g.textAlign='center';g.fillText('10W 100Ω J',256,64);rt.t.needsUpdate=true;}
+  const rl=new THREE.Mesh(new THREE.PlaneGeometry(xr1-xr0-0.3,0.55),new THREE.MeshBasicMaterial({map:rt.t}));rl.position.set(xr,yr,zr+0.505);sc.add(rl);
+  const L1=H(23,'a'),L2=H(47,'a');
+  wire([V(xr0,yr,zr),V(xr0-0.4,yr,zr+0.1),V(L1.x+0.2,yr-0.1,L1.z),V(L1.x,yT+0.25,L1.z),V(L1.x,yT-0.15,L1.z)],0xcfd3d8,0.035,true);
+  wire([V(xr1,yr,zr),V(xr1+0.3,yr,zr+0.1),V(L2.x,yT+0.25,L2.z),V(L2.x,yT-0.15,L2.z)],0xcfd3d8,0.035,true);
+  // jumpers
+  jumper([8,'i'],[8,'B+'],0xd32f2f,0.45);jumper([12,'i'],[12,'B-'],0x222222,0.45);
+  jumper([10,'f'],[22,'e'],0xf2c200,0.9);
+  jumper([24,'b'],[24,'T-'],0x222222,1.3);jumper([47,'c'],[48,'T+'],0xd32f2f,0.6);
+  jumper([1,'T-'],[1,'B-'],0x222222,0.8);
+  // fontes de bancada
+  function supply(x,title,col){const g=new THREE.Group();g.position.set(x,0,-8);sc.add(g);
+   const b=new THREE.Mesh(new THREE.BoxGeometry(6.4,3.8,4.2),std(0xd7dbe0,{roughness:.5}));b.position.y=1.9;g.add(b);
+   const pt=canvasTex(640,380),pm=new THREE.Mesh(new THREE.PlaneGeometry(6.2,3.68),new THREE.MeshBasicMaterial({map:pt.t}));pm.position.set(0,1.9,2.105);g.add(pm);
+   [[-1.5,0xd32f2f],[-0.5,0x111111]].forEach(([dx,c])=>{const j=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.35,16),std(c));j.rotation.x=Math.PI/2;j.position.set(dx+2.3,0.75,2.25);g.add(j);});
+   const k=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.4,24),std(0x333333));k.rotation.x=Math.PI/2;k.position.set(2.3,2.15,2.3);g.add(k);
+   return {pt,title,col,jr:V(x+0.8,0.75,-5.6),jb:V(x+1.8,0.75,-5.6)};}
+  const SG=supply(-5.5,'Fonte V_GG (fixa)'),SC=supply(4.5,'Fonte V_CC (variável)');
+  function panel(S,v,i,on){const g=S.pt.g;g.fillStyle='#d7dbe0';g.fillRect(0,0,640,380);
+   g.fillStyle='#333';g.font='bold 30px Arial';g.fillText(S.title.replace('_',''),28,48);
+   g.fillStyle='#10180f';g.fillRect(28,72,400,240);g.fillStyle=on?'#7dff8a':'#2c4a2e';g.font='bold 92px "Courier New",monospace';g.textAlign='right';
+   g.fillText(v,410,170);g.font='bold 64px "Courier New",monospace';g.fillStyle=on?'#ffb347':'#4a3a24';g.fillText(i,410,280);g.textAlign='left';
+   g.fillStyle='#555';g.font='24px Arial';g.fillText('V',435,170);g.fillText('A',435,280);g.fillText('+',486,330);g.fillText('−',586,330);S.pt.t.needsUpdate=true;}
+  const VG=H(2,'B+'),VGn=H(3,'B-'),VC=H(61,'T+'),VCn=H(60,'T-');
+  wire([SG.jr,V(SG.jr.x,0.5,-4.8),V(-8.9,0.45,-3),V(-8.9,0.45,1.8),V(VG.x,yT+0.5,VG.z),V(VG.x,yT-0.15,VG.z)],0xd32f2f,0.07);
+  wire([SG.jb,V(SG.jb.x,0.5,-4.6),V(-8.6,0.45,-3.2),V(-8.6,0.45,2.0),V(VGn.x,yT+0.6,VGn.z),V(VGn.x,yT-0.15,VGn.z)],0x222222,0.07);
+  wire([SC.jr,V(SC.jr.x,0.6,-4.5),V(VC.x,yT+0.8,VC.z-0.8),V(VC.x,yT-0.15,VC.z)],0xd32f2f,0.07);
+  wire([SC.jb,V(SC.jb.x,0.6,-4.4),V(VCn.x-0.3,yT+0.7,VCn.z-0.9),V(VCn.x,yT-0.15,VCn.z)],0x222222,0.07);
+  // multímetro medindo V_CE
+  const dmm=new THREE.Group();dmm.position.set(10.9,0,2.4);dmm.rotation.y=-0.35;sc.add(dmm);
+  const db=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.9,5.6),std(0xf2b600,{roughness:.6}));db.position.y=.45;dmm.add(db);
+  const dt=canvasTex(340,560),dp=new THREE.Mesh(new THREE.PlaneGeometry(3.1,5.1),new THREE.MeshBasicMaterial({map:dt.t}));dp.rotation.x=-Math.PI/2;dp.position.y=.905;dmm.add(dp);
+  function dmmDraw(v){const g=dt.g;g.fillStyle='#2a2a2a';g.fillRect(0,0,340,560);g.fillStyle='#b8c7a6';g.fillRect(25,25,290,140);g.fillStyle='#1c2416';g.font='bold 84px "Courier New",monospace';g.textAlign='right';g.fillText(v,300,125);
+   g.font='bold 26px Arial';g.fillText('V DC',300,155);g.textAlign='center';g.fillStyle='#ddd';g.font='bold 26px Arial';g.fillText('MEDINDO V_CE'.replace('_',''),170,215);
+   g.fillStyle='#444';g.beginPath();g.arc(170,350,95,0,7);g.fill();g.fillStyle='#ddd';g.fillRect(165,262,10,70);g.font='20px Arial';g.fillText('V⎓',170,248);
+   [['COM',110,'#111'],['V',230,'#c62828']].forEach(([t,x,c])=>{g.fillStyle=c;g.beginPath();g.arc(x,500,20,0,7);g.fill();g.fillStyle='#ddd';g.fillText(t,x,470);});dt.t.needsUpdate=true;}
+  const dj=(lx)=>{const p=V(lx,0.95,2.0).applyMatrix4(new THREE.Matrix4().makeRotationY(-0.35));return p.add(dmm.position);};
+  const probe=(c,r,col,jack)=>{const T=H(c,r),hd=V(T.x+0.9,yT+1.9,T.z+1.1);const dir=hd.clone().sub(T),len=dir.length();
+   const tip=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.5,8),std(0xdddddd,{metalness:.9}));const hdl=new THREE.Mesh(new THREE.CylinderGeometry(.11,.09,len-.45,12),std(col));
+   const q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),dir.clone().normalize());
+   tip.quaternion.copy(q);tip.position.copy(T).addScaledVector(dir.clone().normalize(),.25);sc.add(tip);
+   hdl.quaternion.copy(q);hdl.position.copy(T).addScaledVector(dir.clone().normalize(),.45+(len-.45)/2);sc.add(hdl);
+   wire([hd,hd.clone().add(V(.6,.4,.6)),V((hd.x+jack.x)/2,0.4,(hd.z+jack.z)/2+.6),jack],col,0.05);};
+  probe(23,'d',0xc62828,dj(0.6));probe(24,'e',0x1a1a1a,dj(-0.6));
+  // rótulos
+  const LB=[['G',H(22,'c').add(V(0,.15,.55))],['C',H(23,'c').add(V(0,.15,.55))],['E',H(24,'c').add(V(0,.15,.55))],['Pot 5 kΩ',V(X(10),yT+2.2,zp)],['R<sub>C</sub> = 100 Ω / 10 W',V(xr,yr+0.9,zr)],
+   ['Fonte V<sub>GG</sub> = 12 V',V(-5.5,4.3,-8)],['Fonte V<sub>CC</sub>',V(4.5,4.3,-8)],['Multímetro: V<sub>CE</sub>',V(10.9,1.6,5.4)],['IGBT',V(xi,yb+2.0,zi)]]
+   .map(([t,p])=>{const d=document.createElement('div');d.className='lb';d.innerHTML=t;lbls.appendChild(d);return {d,p};});
+  // câmera e controles
+  const TG=V(1.8,0.8,-2.4),HW=13.2,HH=7.6,TH0=0,PH0=0.95;let thc=TH0,ph=PH0,zf=1,dist=30;
+  const fit=()=>{const t=Math.tan(cam.fov*Math.PI/360);dist=Math.max(HH/t,HW/(t*cam.aspect))*1.0+2;};
+  const place=()=>{const d=dist*zf;cam.position.set(TG.x+d*Math.sin(ph)*Math.sin(thc),TG.y+d*Math.cos(ph),TG.z+d*Math.sin(ph)*Math.cos(thc));cam.lookAt(TG);needs=true;};
+  const cv=R.domElement,ptrs=new Map(),ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let pinch0=0,zf0=1,mode=null;
+  const hitKnob=e=>{const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);return ray.intersectObjects(knob.children,true).length>0;};
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   mode=ptrs.size===1&&hitKnob(e)?'knob':'orbit';box.classList.add('drag');if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);zf0=zf;}});
+  cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);
+   if(!p){cv.style.cursor=hitKnob(e)?'ew-resize':'';return;}
+   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+   if(mode==='knob'){const el=$('pot');el.value=Math.min(100,Math.max(0,+el.value+(dx-dy)*0.1));all();return;}
+   if(ptrs.size===1){thc-=dx*0.008;ph=Math.min(1.45,Math.max(0.2,ph-dy*0.008));}
+   if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()];zf=Math.min(2.2,Math.max(0.3,zf0*pinch0/Math.hypot(a.x-b.x,a.y-b.y)));}place();});
+  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;if(!ptrs.size){box.classList.remove('drag');mode=null;}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();zf=Math.min(2.2,Math.max(0.3,zf*Math.exp(e.deltaY*0.001)));place();},{passive:false});
+  $('pbz_in').onclick=()=>{zf=Math.max(0.3,zf/1.2);place();};$('pbz_out').onclick=()=>{zf=Math.min(2.2,zf*1.2);place();};
+  $('pbz_r').onclick=()=>{thc=TH0;ph=PH0;zf=1;place();};
+  let W=1,Hh=1;
+  function resize(){W=box.clientWidth||600;Hh=box.clientHeight||400;R.setSize(W,Hh,false);cam.aspect=W/Hh;cam.updateProjectionMatrix();fit();place();}
+  new ResizeObserver(resize).observe(box);
+  const fx=(v,d)=>v.toFixed(d);
+  function upd(){const L=medir();
+   knob.rotation.y=Math.PI*0.75-(+$('pot').value/100)*Math.PI*1.5;
+   panel(SG,'12.00',fx(12/5000,3),true);panel(SC,fx(L.Vcc,1).padStart(4,' '),fx(L.ic,3),true);
+   dmmDraw(L.vce<10?fx(L.vce,3):fx(L.vce,2));
+   rM.emissiveIntensity=Math.min(.6,L.ic*L.ic*L.Rc/10);}
+  function frame(){requestAnimationFrame(frame);if(!shown||!view3d||!needs)return;needs=false;R.render(sc,cam);
+   LB.forEach(o=>{const v=o.p.clone().project(cam),vis=v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02;o.d.style.display=vis?'':'none';o.d.style.left=((v.x+1)/2*W)+'px';o.d.style.top=((1-v.y)/2*Hh)+'px';});}
+  S={upd,resize,dev:devLabel};devLabel();upd();resize();requestAnimationFrame(frame);
+ }
+})();
+
+// ===== Núcleo do chaveamento (chopper step-down, carga indutiva grampeada) =====
+// dyn: Cies,Cres(pF @25V),Qg(nC),VCES,ICM,Inom,PD,Tjmax,RthJC,tail:{a,tau(ns)},dvmax(V/ns),tech
+function swSim(par,dyn,inp){
+ const {Vd,Io,fs,D,RG,Vp_on:VGP,Vn:VGN,Ls,Rth,Ta}=inp;
+ const res={fails:[],warns:[]};
+ if(VGP>20||VGN<-20)res.fails.push({k:'gate',t:'Ruptura do óxido de porta',d:`|V<sub>GE</sub>| passou de 20 V (V<sub>GG</sub> = +${f(VGP,0)} / ${f(VGN,0)} V). O SiO<sub>2</sub> da porta perfura e o IGBT entra em curto G-E.`});
+ const Cies=dyn.Cies*1e-12,Cres=dyn.Cres*1e-12,tau=RG*Cies;
+ let Tj=Ta+20,out=null;
+ for(let it=0;it<40;it++){
+  const P=params(par,Tj),Ks=(1+P.beta)*P.KP/2;
+  const Vp=P.VT+Math.sqrt(Io/Ks);
+  const desat=VGP<=Vp+0.05;
+  const Von=desat?Vd:vceOf(Io,VGP,P);
+  const Cgc=v=>Math.min(30*Cres,Cres*Math.sqrt(25/Math.max(v,0.3)));
+  const kT=1+0.005*(Tj-25),a=Math.min(.6,dyn.tail.a*(1+0.004*(Tj-25))),tt=dyn.tail.tau*1e-9*kT,dvmax=dyn.dvmax*1e9;
+  const dt=0.25e-9;
+  // ---------- ligação ----------
+  const on={t:[],vge:[],ic:[],vce:[]};let t=0,vge=VGN,ic=0,vce=Vd,E=0,phase=0,Irr=0,tIo=0,didt=0,tPl=0,dvon=0,diMax=0;
+  const td_on_end=P.VT<VGP?tau*Math.log((VGP-VGN)/(VGP-P.VT)):Infinity;
+  const ta=8e-9;
+  for(let n=0;n<40000;n++){
+   if(phase===0){vge=VGP+(VGN-VGP)*Math.exp(-t/tau);const ich=vge>P.VT?Ks*(vge-P.VT)**2:0;
+    const prev=ic;ic=Math.min(ich,Io,prev+Io/(dyn.tr*1e-9)*dt);const di=(ic-prev)/dt;didt=Math.max(didt,di);vce=Math.max(Von,Vd-Ls*di);
+    if(ic>=Io-1e-9||vge>=VGP-1e-3){phase=1;tIo=t;Irr=Math.min(didt*ta,0.8*Io+1);}}
+   else if(phase===1){// recuperação reversa do diodo
+    const s=t-tIo,trr=3*ta;ic=Io+(s<ta?Irr*s/ta:Math.max(0,Irr*(1-(s-ta)/(trr-ta))));
+    vge=Math.min(VGP,Vp+(Irr>0?(Math.sqrt((Io+Irr)/Ks)-Math.sqrt(Io/Ks))*Math.max(0,1-s/(3*ta)):0));
+    if(s>=ta){const ig=(VGP-vge)/RG;let dv=ig/Cgc(vce);dv=Math.min(dv,dvmax);vce=Math.max(Von,vce-dv*dt);dvon=Math.max(dvon,dv);}
+    if(s>=3*ta){phase=2;tPl=t;}}
+   else if(phase===2){ic=Io;vge=Vp;const ig=(VGP-Vp)/RG;let dv=ig/Cgc(vce);dv=Math.min(dv,dvmax);vce=Math.max(Von*1.0,vce-dv*dt);dvon=Math.max(dvon,dv);
+    if(vce<=Von*1.6+0.5||desat){phase=3;tPl=t;}}
+   else{const s=t-tPl;vge=VGP+(Vp-VGP)*Math.exp(-s/tau);ic=Io;const tgt=Von;vce=tgt+(Math.max(vce,tgt)-tgt)*Math.exp(-dt/(60e-9*kT));
+    if(vge>=VGP-0.02*(VGP-VGN)&&s>3*60e-9)break;}
+   E+=vce*ic*dt;if(n%8===0){on.t.push(t*1e9);on.vge.push(vge);on.ic.push(ic);on.vce.push(vce);}t+=dt;}
+  const Eon=E,ton_sw=t,Ipk=Io+Irr;
+  // ---------- desligamento ----------
+  const off={t:[],vge:[],ic:[],vce:[]};t=0;vge=VGP;ic=Io;vce=Von;E=0;phase=0;let tA=0,dvoff=0,dvraw=0,diOff=0,Vpk=Von;
+  const td_off=Vp>VGN?tau*Math.log((VGP-VGN)/Math.max(1e-3,Vp-VGN)):0;
+  for(let n=0;n<60000;n++){
+   if(phase===0){vge=VGN+(VGP-VGN)*Math.exp(-t/tau);if(vge<=Vp){vge=Vp;phase=1;}}
+   else if(phase===1){const ig=(Vp-VGN)/RG;const raw=ig/Cgc(vce);dvraw=Math.max(dvraw,raw);const dv=Math.min(raw,dvmax);dvoff=Math.max(dvoff,dv);vce=Math.min(Vd,vce+dv*dt);
+    if(vce>=Vd){phase=2;tA=t;}}
+   else{const s=t-tA;vge=VGN+(Vp-VGN)*Math.exp(-s/tau);const x=Math.max(0,(vge-P.VT)/(Vp-P.VT));
+    const tfe=Math.max(dyn.tf*1e-9*kT,tau*Math.log(Math.max(1.01,(Vp-VGN)/Math.max(0.01,P.VT-VGN))));const prev=ic;ic=Io*(1-a)*Math.max(0,1-s/tfe)+a*Io*Math.exp(-s/tt);const di=(prev-ic)/dt;diOff=Math.max(diOff,di);vce=Vd+Ls*di;Vpk=Math.max(Vpk,vce);
+    if(ic<0.01*Io&&s>tfe)break;}
+   E+=vce*ic*dt;if(n%8===0){off.t.push(t*1e9);off.vge.push(vge);off.ic.push(ic);off.vce.push(vce);}t+=dt;}
+  const Eoff=E,toff_sw=t;
+  const Pc=desat?Vd*Io*D:Von*Io*D,Psw=(Eon+Eoff)*fs,Qg=dyn.Qg*1e-9*(VGP-VGN)/15,Pdrv=Qg*(VGP-VGN)*fs;
+  const Ptot=Pc+Psw;const Tn=Ta+Ptot*Rth;
+  out={Tj,Vp,Von,desat,Eon,Eoff,Pc,Psw,Pdrv,Ptot,on,off,Ipk,Irr,didt,diOff,dvon,dvoff,dvraw,Vpk,ton_sw,toff_sw,td_on:td_on_end,td_off,P};
+  if(Tn>600){Tj=Tn;out.Tj=Tn;out.runaway=true;break;}
+  if(Math.abs(Tn-Tj)<0.05){Tj=Tn;out.Tj=Tn;break;}
+  Tj=Tj+0.6*(Tn-Tj);out.Tj=Tj;
+  if(it===39)out.runaway=Tn>400;
+ }
+ const o=out;Object.assign(res,o);
+ // ---------- modos de falha ----------
+ if(o.desat&&Io>0)res.fails.push({k:'desat',t:'Dessaturação (V<sub>GG</sub> insuficiente)',d:`Com V<sub>GE</sub> = ${f(VGP,1)} V o canal só conduz até ${f((1+o.P.beta)*o.P.KP/2*Math.max(0,VGP-o.P.VT)**2,1)} A. O IGBT não satura, fica na região ativa com V<sub>CE</sub> alto e dissipa V<sub>CE</sub>·I<sub>C</sub> enorme.`});
+ if(o.Vpk>dyn.VCES)res.fails.push({k:'aval',t:'Ruptura por avalanche (sobretensão)',d:`No desligamento, V<sub>CE</sub> chegou a ${f(o.Vpk,0)} V = V<sub>d</sub> + L<sub>σ</sub>·di/dt (${f(Vd,0)} + ${f(Ls*1e9,0)} nH × ${f(o.diOff/1e9,2)} A/ns), acima de V<sub>CES</sub> = ${dyn.VCES} V.`});
+ if(o.Ipk>dyn.ICM)res.fails.push({k:'latch',t:'Sobrecorrente / latch-up',d:`Pico de I<sub>C</sub> = ${f(o.Ipk,1)} A (carga + recuperação do diodo) acima de I<sub>CM</sub> = ${dyn.ICM} A. O tiristor parasita PNPN dispara e a porta perde o controle.`});
+ const lx=(Io/dyn.Inom)*(Vd/dyn.VCES)*(10/RG);res.latchIdx=lx;
+ if(lx>3)res.fails.push({k:'dyn',t:'Latch-up dinâmico (RBSOA)',d:`Desligar ${f(Io,1)} A sob ${f(Vd,0)} V com R<sub>G</sub> = ${f(RG,1)} Ω é rápido demais: o dv/dt e a corrente de lacunas polarizam o corpo p e ligam o tiristor parasita. Aumente R<sub>G</sub> ou reduza I<sub>o</sub>/V<sub>d</sub>.`});
+ if(o.Tj>dyn.Tjmax)res.fails.push({k:'therm',t:o.runaway?'Avalanche térmica (thermal runaway)':'Temperatura de junção acima do limite',d:`T<sub>j</sub> = ${o.Tj>999?'> 999':f(o.Tj,0)} °C > T<sub>j,máx</sub> = ${dyn.Tjmax} °C. Perdas: condução ${f(o.Pc,1)} W + comutação ${f(o.Psw,1)} W com R<sub>th</sub> total = ${f(Rth,2)} °C/W.`});
+ const T=1/fs;
+ if(D*T<o.ton_sw+o.td_on*0||(1-D)*T<o.toff_sw)res.warns.push(`O pulso (${f(D*T*1e9,0)} ns ligado / ${f((1-D)*T*1e9,0)} ns desligado) é mais curto que a própria comutação (≈ ${f(o.ton_sw*1e9,0)} / ${f(o.toff_sw*1e9,0)} ns): o IGBT não chega a ligar ou desligar por completo.`);
+ if(VGN>-0.1){const dvg=RG*Cres*o.dvoff;if(dvg>o.P.VT-VGN)res.warns.push(`Sem tensão negativa na porta: num braço em meia-ponte, o dv/dt de ${f(o.dvoff/1e9,1)} V/ns injetaria ≈ ${f(dvg,1)} V na porta do IGBT complementar (efeito Miller) e poderia religá-lo. Use V<sub>EE</sub> negativo ou clamp Miller.`);}
+ if(o.Vpk>0.8*dyn.VCES&&o.Vpk<=dyn.VCES)res.warns.push(`Sobretensão de desligamento a ${f(o.Vpk/dyn.VCES*100,0)} % de V<sub>CES</sub>: pouca margem.`);
+ if(o.Tj>0.85*dyn.Tjmax&&o.Tj<=dyn.Tjmax)res.warns.push(`T<sub>j</sub> a ${f(o.Tj,0)} °C, perto do limite de ${dyn.Tjmax} °C.`);
+ if(Io>dyn.Inom)res.warns.push(`I<sub>o</sub> acima da corrente nominal a 100 °C (${dyn.Inom} A).`);
+ return res;
+}
+
+
+// ===== Aba Chaveamento =====
+let swShow=null,swDev=null;
+(function(){
+ const SL=[
+  {id:'Vd',lbl:'V<sub>d</sub> (barramento)',min:0,max:700,step:10,v:300,fmt:v=>f(v,0)+' V'},
+  {id:'Io',lbl:'I<sub>o</sub> (carga)',min:0.5,max:40,step:0.5,v:6.5,fmt:v=>f(v,1)+' A'},
+  {id:'fs',lbl:'f<sub>s</sub> (chaveamento)',min:Math.log10(500),max:Math.log10(200e3),step:0.01,v:4,log:true,fmt:v=>v>=1000?f(v/1000,v<1e4?1:0)+' kHz':f(v,0)+' Hz'},
+  {id:'D',lbl:'Razão cíclica D',min:0.05,max:0.95,step:0.01,v:0.5,fmt:v=>f(v*100,0)+' %'},
+  {id:'RG',lbl:'R<sub>G</sub> (resistor de porta)',min:0,max:2,step:0.01,v:Math.log10(22),log:true,fmt:v=>f(v,v<10?1:0)+' Ω'},
+  {id:'VGP',lbl:'+V<sub>GG</sub> (liga)',min:6,max:24,step:0.5,v:15,fmt:v=>'+'+f(v,1)+' V'},
+  {id:'VGN',lbl:'V<sub>EE</sub> (desliga)',min:-22,max:0,step:0.5,v:0,fmt:v=>f(v,1)+' V'},
+  {id:'Ls',lbl:'L<sub>σ</sub> (indutância parasita)',min:10,max:500,step:5,v:60,fmt:v=>f(v,0)+' nH'},
+  {id:'Ta',lbl:'T<sub>a</sub> (ambiente)',min:0,max:70,step:1,v:30,fmt:v=>f(v,0)+' °C'}];
+ const FM=[['gate','óxido de porta'],['desat','dessaturação'],['aval','avalanche'],['latch','sobrecorrente'],['dyn','latch-up dinâmico'],['therm','térmica']];
+ let got={},burned=null,count=0,shown=false,pend=false;
+ try{const s=JSON.parse(localStorage.getItem('igbt-falhas-v1'));if(s){got=s.got||{};count=s.count||0;}}catch(e){}
+ const save=()=>{try{localStorage.setItem('igbt-falhas-v1',JSON.stringify({got,count}));}catch(e){}};
+ $('sliders').innerHTML=SL.map(s=>`<div class="sl"><div class="top"><label for="s_${s.id}" style="margin:0">${s.lbl}</label><b id="sv_${s.id}"></b></div><input type="range" id="s_${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.v}"></div>`).join('');
+ const val=id=>{const s=SL.find(x=>x.id===id),v=+$('s_'+id).value;return s.log?10**v:v;};
+ const setv=(id,v)=>{const s=SL.find(x=>x.id===id);$('s_'+id).value=s.log?Math.log10(v):v;};
+ const EXP=[['Subir a frequência',()=>{setv('fs',60e3);}],['V<sub>d</sub> = 590 V (no limite)',()=>{setv('Vd',590);}],['Sem dissipador',()=>{$('hs').value='none';}],['V<sub>GG</sub> fraco (7 V)',()=>{setv('VGP',7);setv('Io',base.dyn.Inom*1.3);}],['R<sub>G</sub> = 1 Ω e corrente alta',()=>{setv('RG',1);setv('Io',base.dyn.Inom*2);setv('Vd',450);}],['580 V com L<sub>σ</sub> = 500 nH',()=>{setv('Ls',500);setv('Io',base.dyn.Inom);setv('Vd',580);}],['V<sub>GG</sub> = 22 V',()=>{setv('VGP',22);}]];
+ $('exps').innerHTML=EXP.map((e,i)=>`<button class="btn" data-e="${i}">${e[0]}</button>`).join('');
+ $('exps').onclick=e=>{const b=e.target.closest('button');if(!b)return;EXP[+b.dataset.e][1]();go();};
+ function safe(){SL.forEach(s=>setv(s.id,s.log?10**s.v:s.v));setv('Io',base.dyn.Inom);$('hs').value='3';}
+ $('swreset').onclick=()=>{safe();go();};
+ $('swnew').onclick=()=>{burned=null;go();};
+ SL.forEach(s=>$('s_'+s.id).addEventListener('input',go));$('hs').addEventListener('change',go);
+ $('sdev').innerHTML=$('preset').innerHTML;$('sdev').onchange=e=>{setPreset(+e.target.value);};
+ swDev=()=>{$('sdev').value=$('preset').value;if(shown){setv('Io',Math.min(val('Io'),base.dyn.Inom*1.0)||base.dyn.Inom);burned=null;go();}};
+ swShow=on=>{shown=on;if(on)go();};
+ function rth(){const h=$('hs').value,d=base.dyn;return h==='none'?62:d.RthJC+0.5+(+h);}
+ function inputs(){return {Vd:val('Vd'),Io:val('Io'),fs:val('fs'),D:val('D'),RG:val('RG'),Vp_on:val('VGP'),Vn:val('VGN'),Ls:val('Ls')*1e-9,Rth:rth(),Ta:val('Ta')};}
+ function go(){SL.forEach(s=>$('sv_'+s.id).textContent=s.fmt(val(s.id)));if(!shown||pend)return;pend=true;requestAnimationFrame(()=>{pend=false;draw();});}
+ function chip(dead,heat){const g=heat>1?'#d32f2f':`color-mix(in oklab,#1b1b1b ${100-heat*70}%,#ff5a1a)`;
+  $('chip').innerHTML=`<rect x="35" y="8" width="50" height="40" rx="3" fill="#b8bcc2"/><circle cx="60" cy="24" r="7" fill="var(--card)"/>
+  <rect x="33" y="44" width="54" height="46" rx="3" fill="${dead?'#2a2a2a':g}"/><text x="60" y="72" text-anchor="middle" font-size="9" fill="#ddd" font-family="Arial">${base.name.split(' ')[0].slice(0,12)}</text>
+  ${[45,60,75].map(x=>`<rect x="${x-2}" y="90" width="4" height="34" fill="#cfd3d8"/>`).join('')}
+  ${dead?`<path d="M46 52 l10 14 l-6 4 l12 12" stroke="#ff7a1a" stroke-width="2" fill="none"/>${[0,1,2].map(i=>`<circle class="smoke" cx="${52+i*8}" cy="40" r="10" fill="#8a8a8a"/>`).join('')}`:''}`;}
+ function stack(svg,tr,mk){const W=svg.clientWidth||460,ch=[['vge','v<tspan font-size="8" dy="2">GE</tspan>','var(--acc)','V'],['ic','i<tspan font-size="8" dy="2">C</tspan>','var(--sky)','A'],['vce','v<tspan font-size="8" dy="2">CE</tspan>','var(--ink)','V']];
+  const hh=78,gap=12,m={l:46,r:10,t:8,b:30},H=m.t+ch.length*(hh+gap)+m.b;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+  const z=AXZ.get(svg.id),tA=zr(z,'x0',0),tmax=zr(z,'x1',tr.t[tr.t.length-1]||1),sx=x=>m.l+(x-tA)/(tmax-tA)*(W-m.l-m.r);let s=`<clipPath id="cp_${svg.id}"><rect x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}"/></clipPath>`;
+  const vis=tr.t.map((t,j)=>t>=tA&&t<=tmax?j:-1).filter(j=>j>=0);
+  ch.forEach(([k,lb,col,u],i)=>{const y0=m.t+i*(hh+gap),arr=tr[k],va=vis.length?vis.map(j=>arr[j]):arr;let mn=Math.min(0,...va),mx=Math.max(...va);if(mx-mn<1e-6)mx=mn+1;const pad=(mx-mn)*.08;mn-=k==='vge'?pad:0;mx+=pad;
+   const sy=v=>y0+hh-(v-mn)/(mx-mn)*hh;
+   s+=`<rect x="${m.l}" y="${y0}" width="${W-m.l-m.r}" height="${hh}" fill="none" stroke="var(--grid)"/>`;
+   if(mn<0)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(0)}" y2="${sy(0)}" stroke="var(--grid)"/>`;
+   s+=`<path clip-path="url(#cp_${svg.id})" d="M${arr.map((v,j)=>sx(tr.t[j]).toFixed(1)+' '+sy(v).toFixed(1)).join('L')}" fill="none" stroke="${col}" stroke-width="2"/>`;
+   s+=`<text x="${m.l-6}" y="${y0+12}" text-anchor="end" fill="${col}" font-weight="600">${lb}</text><text x="${m.l-6}" y="${y0+28}" text-anchor="end" fill="var(--mute)">${f(Math.max(...va),Math.max(...va)<10?1:0)}</text><text x="${m.l-6}" y="${y0+42}" text-anchor="end" fill="var(--mute)">${u}</text>`;});
+  const step=nice(tmax-tA);for(let x=Math.ceil(tA/step)*step;x<=tmax;x+=step)s+=`<text x="${sx(x)}" y="${H-14}" text-anchor="middle" fill="var(--mute)">${f(x,step<1?1:0)}</text>`;
+  s+=`<text x="${W-m.r}" y="${H-2}" text-anchor="end" fill="var(--mute)">tempo (ns)</text>`;
+  mk.forEach(([t,lb])=>{if(t>tA&&t<tmax)s+=`<line x1="${sx(t)}" x2="${sx(t)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-dasharray="3 3"/><text x="${sx(t)+3}" y="${m.t+10}" fill="var(--mute)" font-size="10.5">${lb}</text>`;});
+  svg.innerHTML=s;AXZ.plot(svg,{id:svg.id,redraw:go,fields:[['x0','tempo inicial (ns)'],['x1','tempo final (ns)']],cur:{x0:tA,x1:tmax},map:{l:m.l,r:W-m.r,t:m.t,b:H-m.b,xOnly:true,ix:p=>tA+(p-m.l)/(W-m.l-m.r)*(tmax-tA)}});}
+ function sweep(inp,fsNow){const svg=$('swp'),W=svg.clientWidth||700,H=230,m={l:52,r:16,t:16,b:34};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+  const z=AXZ.get('swp'),d=base.dyn,fa=zr(z,'x0',500),fb=zr(z,'x1',200e3),F=[];for(let i=0;i<=24;i++)F.push(10**(Math.log10(fa)+i*(Math.log10(fb)-Math.log10(fa))/24));
+  const pts=F.map(fq=>{const r=swSim(par,d,{...inp,fs:fq});return [fq,Math.min(r.Tj,400)];});
+  const ymax=zr(z,'y1',Math.max(d.Tjmax*1.25,...pts.map(p=>p[1]).filter(v=>v<400))||200),ymin=zr(z,'y0',0),lx=v=>Math.log10(v),x0=lx(fa),x1=lx(fb);
+  const sx=v=>m.l+(lx(v)-x0)/(x1-x0)*(W-m.l-m.r),sy=v=>H-m.b-(Math.min(Math.max(v,ymin),ymax)-ymin)/(ymax-ymin)*(H-m.t-m.b);
+  let s=`<rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="none" stroke="var(--grid)"/>`;
+  [500,1e3,2e3,5e3,1e4,2e4,5e4,1e5,2e5].filter(v=>v>=fa*0.999&&v<=fb*1.001).forEach(v=>s+=`<line x1="${sx(v)}" x2="${sx(v)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--grid)"/><text x="${sx(v)}" y="${H-m.b+16}" text-anchor="middle" fill="var(--mute)">${v>=1e3?v/1e3+'k':v}</text>`);
+  const st=nice(ymax-ymin);for(let y=Math.ceil(ymin/st)*st;y<=ymax;y+=st)s+=`<text x="${m.l-6}" y="${sy(y)+4}" text-anchor="end" fill="var(--mute)">${f(y,0)}</text>`;
+  s+=`<rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${Math.max(0,sy(d.Tjmax)-m.t)}" fill="#d32f2f" opacity=".08"/><line x1="${m.l}" x2="${W-m.r}" y1="${sy(d.Tjmax)}" y2="${sy(d.Tjmax)}" stroke="#d32f2f" stroke-dasharray="6 4"/><text x="${W-m.r-4}" y="${sy(d.Tjmax)-6}" text-anchor="end" fill="#d32f2f">T<tspan font-size="9" dy="3">j,máx</tspan><tspan dy="-3"> = ${d.Tjmax} °C</tspan></text>`;
+  s+=`<path d="M${pts.map(p=>sx(p[0]).toFixed(1)+' '+sy(p[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--sky)" stroke-width="2.4"/>`;
+  const now=swSim(par,d,{...inp,fs:fsNow});if(fsNow>=fa&&fsNow<=fb)s+=`<circle cx="${sx(fsNow)}" cy="${sy(Math.min(now.Tj,400))}" r="6" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>`;
+  const cross=pts.find(p=>p[1]>d.Tjmax);if(cross)s+=`<text x="${Math.min(sx(cross[0])+6,W-m.r-250)}" y="${m.t+14}" fill="#d32f2f">passa do limite perto de ${cross[0]>=1e3?f(cross[0]/1e3,0)+' kHz':f(cross[0],0)+' Hz'}</text>`;
+  s+=`<text x="${m.l+4}" y="${m.t+12}" fill="var(--mute)">T<tspan font-size="9" dy="3">j</tspan><tspan dy="-3"> (°C)</tspan></text><text x="${W-m.r}" y="${H-2}" text-anchor="end" fill="var(--mute)">f<tspan font-size="9" dy="3">s</tspan><tspan dy="-3"> (Hz, escala log)</tspan></text>`;
+  svg.innerHTML=s;AXZ.plot(svg,{id:'swp',redraw:go,fields:[['x0','f mín (Hz)'],['x1','f máx (Hz)'],['y0','T<sub>j</sub> mín (°C)'],['y1','T<sub>j</sub> máx (°C)']],cur:{x0:fa,x1:fb,y0:ymin,y1:ymax},map:{l:m.l,r:W-m.r,t:m.t,b:H-m.b,ix:p=>10**(x0+(p-m.l)/(W-m.l-m.r)*(x1-x0)),iy:p=>ymin+(H-m.b-p)/(H-m.t-m.b)*(ymax-ymin)}});}
+ function draw(){const inp=inputs(),d=base.dyn,r=swSim(par,d,inp);
+  if(r.fails.length&&!burned){burned=r.fails;count++;r.fails.forEach(x=>got[x.k]=1);save();}
+  const st=$('stat'),dead=!!burned;
+  st.className='stat '+(dead?'dead':r.warns.length?'warn':'ok');
+  $('sth').innerHTML=dead?`IGBT queimado: ${burned[0].t}`:r.warns.length?'Funcionando, mas com avisos':'Operando normalmente';
+  $('std').innerHTML=dead?burned.map(x=>`<p><b>${x.t}.</b> ${x.d}</p>`).join('')+`<p class="small">Corrigir os parâmetros não ressuscita o componente: troque o IGBT para continuar. IGBTs queimados nesta sessão: <b>${count}</b>.</p>`
+   :(r.warns.length?r.warns.map(w=>`<p>${w}</p>`).join(''):`<p>T<sub>j</sub> = ${f(r.Tj,0)} °C, com folga de ${f(d.Tjmax-r.Tj,0)} °C. Sobretensão no desligamento: ${f(r.Vpk,0)} V de ${d.VCES} V.</p>`);
+  $('swnew').hidden=!dead;chip(dead,Math.max(0,Math.min(1.2,(r.Tj-inp.Ta)/(d.Tjmax-inp.Ta))));
+  $('fchips').innerHTML='<span style="border:0;padding-left:0">Modos de falha descobertos ('+Object.keys(got).length+'/'+FM.length+'):</span>'+FM.map(([k,n])=>`<span class="${got[k]?'got':''}">${n}</span>`).join('');
+  const K=[[f(r.Tj>999?999:r.Tj,0)+' °C','T<sub>j</sub> (máx '+d.Tjmax+')',r.Tj>d.Tjmax?'bad':r.Tj>.85*d.Tjmax?'hi':''],[f(r.Ptot,r.Ptot<10?2:1)+' W','perda total no IGBT'],[f(r.Pc,2)+' W','condução'],[f(r.Psw,2)+' W','comutação (E·f<sub>s</sub>)'],
+   [f(r.Eon*1e6,0)+' µJ','E<sub>on</sub>'],[f(r.Eoff*1e6,0)+' µJ','E<sub>off</sub>'],[f(r.Von,2)+' V','V<sub>CE(sat)</sub> em I<sub>o</sub>'],[f(r.Vp,2)+' V','patamar de Miller'],
+   [f(r.Vpk,0)+' V','pico de V<sub>CE</sub>',r.Vpk>d.VCES?'bad':r.Vpk>.8*d.VCES?'hi':''],[f(r.dvoff/1e9,1)+' V/ns','dv/dt no desligamento'],[f(r.diOff/1e9,2)+' A/ns','di/dt no desligamento'],[f(r.Ipk,1)+' A','pico de I<sub>C</sub> (com I<sub>rr</sub>)',r.Ipk>d.ICM?'bad':''],
+   [f(r.Pdrv*1000,r.Pdrv<0.1?1:0)+' mW','potência do driver'],[f(inp.Rth,1)+' °C/W','R<sub>θ</sub> junção-ambiente']];
+  $('skp').innerHTML=K.map(([v,l,c])=>`<div class="${c||''}"><b>${v}</b><span>${l}</span></div>`).join('');
+  const tdon=r.td_on*1e9,tdoff=r.td_off*1e9;
+  stack($('wvon'),r.on,[[tdon,'t<tspan font-size="8" dy="2">d(on)</tspan>']]);stack($('wvoff'),r.off,[[tdoff,'t<tspan font-size="8" dy="2">d(off)</tspan>']]);
+  sweep(inp,inp.fs);
+  if(!dead&&r.fails.length===0)$('stat').style.opacity=1;}
+ safe();
+ new ResizeObserver(()=>{if(shown)go();}).observe($('swp'));
+})();
+
+// ===== Encapsulamentos 3D (Documentação) =====
+let pkgShow=null;
+(function(){
+ const box=$('pkg'),lbls=$('pkglb');let S=null,shown=false,vis=false,cur='to220',needs=true;
+ const INFO={
+  to220:['TO-220','PTH, montagem em dissipador por parafuso (a aba metálica é o coletor). Corpo de 10 × 15 mm, pernas com passo de 2,54 mm.','Até ~30 A / 600–1200 V. Pequenos drivers de motor, UPS, fontes chaveadas. Exemplo do slide: IRGB14C40L (20 A / 430 V). Todos os IGBTs da bancada usam este encapsulamento.','R<sub>θJC</sub> típico de 1 a 2 °C/W'],
+  to247:['TO-247','PTH maior, corpo de ≈ 16 × 21 mm, furo de fixação no corpo e pernas com passo de 5,45 mm.','Até ~100 A / 1200 V. Inversores de solda, ar-condicionado inverter, PFC. Exemplo do slide: IKW40N120H3 (40 A / 1200 V).','R<sub>θJC</sub> típico de 0,3 a 0,6 °C/W'],
+  sot227:['SOT-227 (ISOTOP)','Módulo de parafuso com base isolada, ≈ 38 × 25 mm, com quatro terminais roscados M4 em cima (C, E, G e emissor auxiliar).','Dezenas a ~100 A. Aquecimento por indução industrial, inversores de alta potência. Exemplo do slide: IXYS 76 A / 1200 V.','Base isolada: dispensa isolador de mica'],
+  m62:['Módulo 62 mm (meia-ponte)','Dois IGBTs com diodos em meia-ponte sobre substrato cerâmico (DBC) e base de cobre, ≈ 106 × 62 × 30 mm. Terminais de potência M6 (DC+, DC−, AC) e pinos auxiliares de porta.','150 a 600 A, 1200–1700 V. Acionamentos industriais, solda, UPS.','R<sub>θJC</sub> por chave na casa de 0,05 a 0,15 °C/W'],
+  ihm:['Módulo de alta potência ≈ 190 × 140 mm (IHM/IHV)','Chave simples de alta potência com vários terminais de coletor e emissor em paralelo para dividir a corrente; base metálica grande para o dissipador. Dimensões aproximadas.','Exemplos do slide: Infineon FZ3600R17HE4 (1,7 kV / 3,6 kA) e FZ1000R65KE4 (6,5 kV / 1 kA). Tração ferroviária, HVDC Light, eólica.','Acionado por drivers dedicados, como os núcleos SCALE-2'],
+  cmp:['Comparar tamanhos','Todos na mesma escala, ao lado de uma régua de 10 cm.','Do TO-220 da bancada (alguns ampères) ao módulo de quilo-ampères há três ordens de grandeza de corrente e mais de uma ordem de grandeza em tamanho.','']};
+ $('pkbtn').innerHTML=Object.entries(INFO).map(([k,v])=>`<button class="btn" data-k="${k}" aria-pressed="${k===cur}">${v[0].split(' (')[0]}</button>`).join('');
+ const info=()=>{const v=INFO[cur];$('pkinfo').innerHTML=`<h3 style="margin:0 0 6px">${v[0]}</h3><p style="margin:4px 0">${v[1]}</p><p style="margin:4px 0">${v[2]}</p>${v[3]?`<p class="small" style="margin:4px 0">${v[3]}</p>`:''}`;};info();
+ $('pkbtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;[...$('pkbtn').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===cur));info();if(S)S.show(cur);};
+ pkgShow=on=>{shown=on;if(on&&vis&&!S)init();if(S){S.resize();needs=true;}};
+ new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&shown&&!S)init();if(S)needs=true;}).observe(box);
+ function init(){
+  if(typeof THREE==='undefined'){$('pkgmsg').textContent='A biblioteca 3D não carregou.';return;}
+  $('pkgmsg').remove();
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(R.domElement);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,0.5,5000);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x445566,0.9));const dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(80,160,120);sc.add(dl);
+  const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:0,...o});
+  const BL=M(0x1c1c1c,{roughness:.5}),MET=M(0xc4c8ce,{metalness:.85,roughness:.3}),CU=M(0xc98a5a,{metalness:.8,roughness:.35}),NI=M(0xb8bdc4,{metalness:.8,roughness:.35}),GR=M(0x3b3f45,{roughness:.6}),HOLE=M(0x0a0a0a);
+  const bx=(g,w,h,d,m,x,y,z)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);g.add(me);return me;};
+  const cy=(g,r,h,m,x,y,z,rx=0)=>{const me=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),m);me.position.set(x,y,z);me.rotation.x=rx;g.add(me);return me;};
+  function txt(t,w,h,fs=40,bg='#1c1c1c',fg='#ddd'){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.font=`bold ${fs}px Arial`;g.textAlign='center';g.textBaseline='middle';t.split('\n').forEach((l,i,a)=>g.fillText(l,256,c.height/2+(i-(a.length-1)/2)*fs*1.2));const tx=new THREE.CanvasTexture(c);return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx}));}
+  const L=[];const lab=(g,t,x,y,z)=>{L.push({g,t,p:new THREE.Vector3(x,y,z)});};
+  // modelos em mm
+  function to220(){const g=new THREE.Group();bx(g,10,9,4.5,BL,0,4.5,0);const tab=bx(g,10,6.5,1.3,MET,0,9+3.25-0.5,-1.6);cy(g,1.8,1.5,HOLE,0,12.2,-1.6,Math.PI/2);
+   [-2.54,0,2.54].forEach(x=>bx(g,0.8,14,0.5,MET,x,-7,0));const t=txt('IGBT\nTO-220',9,7,70);t.position.set(0,4.5,2.26);g.add(t);
+   lab(g,'G',-2.54,-15,1);lab(g,'C',0,-15,1);lab(g,'E',2.54,-15,1);lab(g,'aba = coletor',0,16.5,-1.6);return g;}
+  function to247(){const g=new THREE.Group();bx(g,15.9,20.9,5,BL,0,10.45,0);bx(g,13,14,0.4,MET,0,7.5,-2.6);cy(g,1.8,5.2,HOLE,0,16.5,0,Math.PI/2);
+   [-5.45,0,5.45].forEach(x=>{bx(g,2.2,4,0.6,MET,x,-2,0);bx(g,1.2,17,0.6,MET,x,-12.5,0);});const t=txt('TO-247',13,5,90);t.position.set(0,7,2.51);g.add(t);
+   lab(g,'G',-5.45,-22,1);lab(g,'C',0,-22,1);lab(g,'E',5.45,-22,1);return g;}
+  function sot227(){const g=new THREE.Group();bx(g,38,4,25.4,NI,0,2,0);[-16,16].forEach(x=>cy(g,2.2,4.4,HOLE,x,2,0));bx(g,30,8,25,GR,0,8,0);
+   [[-7.5,-6],[7.5,-6],[-7.5,6],[7.5,6]].forEach(([x,z])=>{cy(g,3.6,1.2,MET,x,12.6,z);cy(g,2,1.6,HOLE,x,12.8,z);});
+   const t=txt('SOT-227',20,6,80,'#3b3f45');t.rotation.x=-Math.PI/2;t.position.set(0,12.05,0);g.add(t);
+   lab(g,'C',-7.5,16,-6);lab(g,'E',7.5,16,-6);lab(g,'G',-7.5,16,6);lab(g,'E aux',7.5,16,6);return g;}
+  function m62(){const g=new THREE.Group();bx(g,106,3,62,CU,0,1.5,0);[[-48,-24],[48,-24],[-48,24],[48,24]].forEach(([x,z])=>cy(g,3.2,3.4,HOLE,x,1.5,z));
+   bx(g,94,27,62,GR,0,16.5,0);for(let i=-3;i<=3;i++)bx(g,94,1,1.4,GR,0,30.2,i*8);
+   [-34,0,34].forEach(x=>{bx(g,16,1.2,22,CU,x,30.6,-8);cy(g,4.5,2,MET,x,31.6,-8);cy(g,2.6,2.2,HOLE,x,31.8,-8);});
+   [[38,14],[42,14],[38,20],[42,20]].forEach(([x,z])=>bx(g,1,8,1,MET,x,34,z));const t=txt('IGBT MODULE  62 mm',60,10,46,'#3b3f45');t.rotation.x=-Math.PI/2;t.position.set(-6,30.75,16);g.add(t);
+   lab(g,'DC+ (C1)',-34,40,-8);lab(g,'AC',0,40,-8);lab(g,'DC− (E2)',34,40,-8);lab(g,'G/E aux',40,42,17);return g;}
+  function ihm(){const g=new THREE.Group();bx(g,190,5,140,NI,0,2.5,0);[[-88,-62],[88,-62],[-88,62],[88,62],[0,-62],[0,62]].forEach(([x,z])=>cy(g,3.4,5.4,HOLE,x,2.5,z));
+   bx(g,178,33,128,GR,0,21.5,0);
+   [-60,-20,20,60].forEach((x,i)=>[-30,10].forEach((z,j)=>{bx(g,24,1.5,26,CU,x,38.8,z);cy(g,6,2.4,MET,x,40,z);cy(g,3.4,2.6,HOLE,x,40.2,z);}));
+   [[-80,45],[-74,45],[-80,52],[-74,52]].forEach(([x,z])=>bx(g,1.2,9,1.2,MET,x,42.5,z));
+   const t=txt('FZ3600R17HE4\n1700 V · 3600 A',90,30,54,'#3b3f45');t.rotation.x=-Math.PI/2;t.position.set(20,38.05,46);g.add(t);
+   lab(g,'C (vários em paralelo)',60,52,-40);lab(g,'E (vários em paralelo)',-60,52,22);lab(g,'G/E aux',-77,52,48);return g;}
+  function cmp(){const g=new THREE.Group();const items=[[to220(),-122,-18],[to247(),-100,-18],[sot227(),-108,26],[m62(),-15,0],[ihm(),140,0]];
+   items.forEach(([o,x,z])=>{o.position.set(x,0,z);g.add(o);});items[0][0].position.y=15;items[1][0].position.y=22;
+   const rl=bx(g,100,1.2,12,M(0xf2c200),-60,0.6,80);for(let i=0;i<=100;i+=10){bx(g,0.6,0.4,i%50?3:6,M(0x222222),-110+i,1.4,74+(i%50?1.5:3));}
+   const t=txt('10 cm',30,8,80,'#f2c200','#222');t.rotation.x=-Math.PI/2;t.position.set(-60,1.3,82);g.add(t);
+   L.length=0;lab(g,'TO-220',-128,36,-18);lab(g,'TO-247',-96,52,-18);lab(g,'SOT-227',-108,22,40);lab(g,'62 mm',-15,46,0);lab(g,'≈ 190 mm',140,58,0);lab(g,'régua de 10 cm',-60,8,98);return g;}
+  const B={to220,to247,sot227,m62,ihm,cmp};let obj=null;
+  const TG=new THREE.Vector3();let th=0.6,ph=1.05,zf=1,dist=60,size=30;
+  function show(k){if(obj)sc.remove(obj);L.forEach(o=>o.d&&o.d.remove());L.length=0;obj=B[k]();sc.add(obj);
+   L.forEach(o=>{o.d=document.createElement('div');o.d.className='lb';o.d.textContent=o.t;lbls.appendChild(o.d);});
+   const bb=new THREE.Box3().setFromObject(obj),c=bb.getCenter(new THREE.Vector3()),s=bb.getSize(new THREE.Vector3());TG.copy(c);size=Math.max(s.x,s.y,s.z);
+   th=k==='cmp'?0.1:0.6;ph=k==='cmp'?0.95:(k==='to220'||k==='to247'?1.25:0.95);zf=k==='cmp'?0.78:1;fit();place();}
+  function fit(){const t=Math.tan(cam.fov*Math.PI/360);dist=size*0.62/Math.min(t,t*cam.aspect)+size*0.3;}
+  function place(){const d=dist*zf;cam.position.set(TG.x+d*Math.sin(ph)*Math.sin(th),TG.y+d*Math.cos(ph),TG.z+d*Math.sin(ph)*Math.cos(th));cam.lookAt(TG);needs=true;}
+  const cv=R.domElement,ptrs=new Map();let p0=0,z0=1;
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const [a,b]=[...ptrs.values()];p0=Math.hypot(a.x-b.x,a.y-b.y);z0=zf;}});
+  cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+   if(ptrs.size===1){th-=dx*0.008;ph=Math.min(1.5,Math.max(0.1,ph-dy*0.008));}else if(p0){const [a,b]=[...ptrs.values()];zf=Math.min(3,Math.max(0.3,z0*p0/Math.hypot(a.x-b.x,a.y-b.y)));}place();});
+  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)p0=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();zf=Math.min(3,Math.max(0.3,zf*Math.exp(e.deltaY*0.001)));place();},{passive:false});
+  let W=1,H=1;function resize(){W=box.clientWidth||600;H=box.clientHeight||340;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();fit();place();}
+  new ResizeObserver(resize).observe(box);
+  function frame(){requestAnimationFrame(frame);if(!shown||!vis||!needs)return;needs=false;R.render(sc,cam);
+   L.forEach(o=>{const v=o.p.clone().applyMatrix4(o.g.matrixWorld).project(cam),ok=v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02;o.d.style.display=ok?'':'none';o.d.style.left=((v.x+1)/2*W)+'px';o.d.style.top=((1-v.y)/2*H)+'px';});}
+  S={show,resize};resize();show(cur);requestAnimationFrame(frame);
+ }
+})();
+
+const TABMAP={bancada:'p-bancada',animacao:'p-animacao',chaveamento:'p-chav',documentacao:'p-doc',modelo:'p-modelo'};
+function route(){const h=decodeURIComponent(location.hash.slice(1))||'bancada';let pid=TABMAP[h],el=null;
+ if(!pid){el=document.getElementById(h);const p=el&&el.closest('.tabp');pid=p?p.id:'p-bancada';}
+ document.querySelectorAll('.tabp').forEach(p=>p.hidden=p.id!==pid);
+ document.querySelectorAll('.side a').forEach(a=>a.setAttribute('aria-current',TABMAP[a.dataset.t]===pid?'page':'false'));
+ if(pid==='p-modelo'){drawOut();drawTr();}if(pid==='p-bancada')fig4();if(animShow)animShow(pid==='p-animacao');if(pbShow)pbShow(pid==='p-bancada');if(swShow)swShow(pid==='p-chav');if(pkgShow)pkgShow(pid==='p-doc');
+ if(el)el.scrollIntoView();}
+addEventListener('hashchange',route);
+ptab();ptab2();setPreset(0);route();
+try{renderMathInElement(document.getElementById('doc'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});
+renderMathInElement(document.getElementById('ex'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});}catch(e){}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Arquivos temporários do Office (criados enquanto o documento está aberto)
+~$*
+*.tmp
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
